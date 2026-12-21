@@ -1,7 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Menu, Volume2, VolumeX } from 'lucide-react'
 import { site } from '../../data'
-import { useLocalTime } from '../../hooks/useLocalTime'
-import { scrollToTop } from '../../lib/smoothScroll'
+import { scrollToSection, scrollToTop } from '../../lib/smoothScroll'
 import { StarMark } from '../ui/StarMark'
 
 interface HeaderProps {
@@ -15,61 +15,96 @@ export function Header({
   onToggleSound,
   onOpenMenu,
 }: HeaderProps) {
-  const time = useLocalTime()
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const desktopLinks = site.nav.filter((item) => item.id !== 'contact')
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-[100] bg-gradient-to-b from-void/95 via-void/55 to-transparent">
-      <div className="shell pointer-events-auto flex items-center justify-between gap-4 py-4 sm:py-5">
-        <button
-          type="button"
-          onClick={scrollToTop}
-          className="group flex items-center gap-2.5 text-left"
-          aria-label="Olivia Oktaviani — back to top"
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-cream/90 py-3 shadow-[0_8px_28px_-14px_rgba(56,44,67,0.16)] backdrop-blur-md'
+          : 'bg-transparent py-4 sm:py-5'
+      }`}
+    >
+      <div className="shell flex items-center justify-between gap-4">
+        <a
+          href="#top"
+          onClick={(event) => {
+            event.preventDefault()
+            scrollToTop()
+          }}
+          className="group inline-flex items-center gap-1.5 font-display text-[1.45rem] font-bold tracking-[-0.02em] text-plum transition-transform duration-200 hover:scale-[1.02]"
         >
-          <StarMark className="h-3 w-3 text-lime transition-transform duration-700 group-hover:rotate-90" />
-          <span className="flex flex-col leading-none">
-            <span className="text-[13px] font-medium uppercase tracking-[0.14em] text-chalk sm:text-[14px]">
-              {site.name}
-            </span>
-            <span className="mt-1 font-mono text-[7.5px] uppercase tracking-[0.26em] text-dim">
-              Portfolio / 2026
-            </span>
-          </span>
-        </button>
+          <span>Olivia</span>
+          <StarMark className="h-4 w-4 text-butter drop-shadow-[0_1px_1px_rgba(56,44,67,0.22)] transition-transform duration-300 group-hover:rotate-45" />
+        </a>
 
-        <div className="flex items-center gap-4 sm:gap-6">
-          <span className="hidden font-mono text-[8.5px] uppercase tracking-[0.2em] text-dim md:inline">
-            Semarang, ID — {time}
-          </span>
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-1 md:flex"
+        >
+          {desktopLinks.map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              onClick={(event) => {
+                event.preventDefault()
+                scrollToSection(item.id)
+              }}
+              className="rounded-full px-4 py-2 text-[15px] font-semibold text-plum/80 transition-all duration-200 hover:bg-lavender-soft/80 hover:text-plum"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
 
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={onToggleSound}
+            aria-label={soundEnabled ? 'Mute ambient sound' : 'Play ambient sound'}
             aria-pressed={soundEnabled}
-            aria-label={soundEnabled ? 'Mute ambient sound' : 'Enable ambient sound'}
-            className="group flex items-center gap-2 font-mono text-[8.5px] uppercase tracking-[0.18em] text-dim transition-colors duration-300 hover:text-lime sm:text-[9px]"
+            title={soundEnabled ? 'Ambient sound: On' : 'Ambient sound: Off'}
+            className={`grid h-10 w-10 place-items-center rounded-full border transition-all duration-200 ${
+              soundEnabled
+                ? 'border-lavender bg-lavender-soft text-plum shadow-sm'
+                : 'border-plum/10 bg-cream-soft/90 text-plum/65 hover:border-lavender hover:text-plum'
+            }`}
           >
             {soundEnabled ? (
-              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <Volume2 className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+              <VolumeX className="h-4 w-4" aria-hidden="true" />
             )}
-            <span className="hidden sm:inline">
-              Sound {soundEnabled ? 'on' : 'off'}
-            </span>
           </button>
+
+          <a
+            href="#contact"
+            onClick={(event) => {
+              event.preventDefault()
+              scrollToSection('contact')
+            }}
+            className="btn-plum hidden px-5 py-2.5 text-[14px] md:inline-flex"
+          >
+            <span>Contact</span>
+            <StarMark className="h-3.5 w-3.5 text-butter" />
+          </a>
 
           <button
             type="button"
             onClick={onOpenMenu}
-            className="group flex items-center gap-2.5 font-mono text-[9px] uppercase tracking-[0.2em] text-chalk transition-colors duration-300 hover:text-lime sm:text-[10px]"
-            aria-label="Open menu"
+            aria-label="Open navigation menu"
+            className="grid h-10 w-10 place-items-center rounded-full border border-plum/12 bg-cream-soft text-plum shadow-sm transition-colors hover:bg-lavender-soft md:hidden"
           >
-            <span className="hidden sm:inline">Menu</span>
-            <Menu
-              className="h-4 w-4 transition-transform duration-300 group-hover:rotate-180"
-              aria-hidden="true"
-            />
+            <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
       </div>

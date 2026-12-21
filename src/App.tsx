@@ -3,8 +3,6 @@ import { Footer } from './components/layout/Footer'
 import { Header } from './components/layout/Header'
 import { MenuOverlay } from './components/layout/MenuOverlay'
 import { ProjectDetail } from './components/projects/ProjectDetail'
-import { CustomCursor } from './components/ui/CustomCursor'
-import { Intro } from './components/ui/Intro'
 import { ScrollProgress } from './components/ui/ScrollProgress'
 import { projects } from './data'
 import { useAmbientSound } from './hooks/useAmbientSound'
@@ -32,24 +30,13 @@ function projectFromHash() {
 
 export default function App() {
   const sound = useAmbientSound()
-  const [entered, setEntered] = useState(false)
-  const [introMounted, setIntroMounted] = useState(true)
   const [menuOpen, setMenuOpen] = useState(false)
   const [detail, setDetail] = useState<Project | null>(null)
   const pushedProjectRef = useRef(false)
   const overlayOpen = menuOpen || detail !== null
 
   useEffect(() => {
-    if (!entered) {
-      window.scrollTo(0, 0)
-      document.body.style.overflow = 'hidden'
-      return () => {
-        document.body.style.overflow = ''
-      }
-    }
-
     initSmoothScroll()
-    document.body.style.overflow = ''
 
     const refresh = () => ScrollTrigger.refresh()
     document.fonts?.ready.then(refresh)
@@ -59,12 +46,11 @@ export default function App() {
       window.removeEventListener('load', refresh)
       destroySmoothScroll()
     }
-  }, [entered])
+  }, [])
 
   useEffect(() => {
-    if (!entered) return
     setScrollLocked(overlayOpen)
-  }, [overlayOpen, entered])
+  }, [overlayOpen])
 
   useEffect(() => {
     return () => {
@@ -120,21 +106,9 @@ export default function App() {
     setDetail(null)
   }, [])
 
-  const handleEnter = useCallback(
-    (withSound: boolean) => {
-      if (withSound) {
-        void sound.enable()
-      } else {
-        sound.disable()
-      }
-      setEntered(true)
-    },
-    [sound],
-  )
-
   const handleNavigate = useCallback((id: string) => {
     setMenuOpen(false)
-    const delay = prefersReducedMotion() ? 0 : 420
+    const delay = prefersReducedMotion() ? 0 : 120
     window.setTimeout(() => scrollToSection(id), delay)
   }, [])
 
@@ -143,31 +117,26 @@ export default function App() {
 
   return (
     <>
-      {entered && (
-        <>
-          <div inert={overlayOpen ? true : undefined}>
-            <Header
-              soundEnabled={sound.enabled}
-              onToggleSound={sound.toggle}
-              onOpenMenu={openMenu}
-            />
+      <div inert={overlayOpen ? true : undefined}>
+        <Header
+          soundEnabled={sound.enabled}
+          onToggleSound={sound.toggle}
+          onOpenMenu={openMenu}
+        />
 
-            <main>
-              <Hero />
-              <Works onOpen={openProject} />
-              <About />
-              <Experience />
-              <Skills />
-              <Contact />
-            </main>
+        <main>
+          <Hero />
+          <About />
+          <Works onOpen={openProject} />
+          <Experience />
+          <Skills />
+          <Contact />
+        </main>
 
-            <Footer />
-          </div>
+        <Footer />
+      </div>
 
-          <ScrollProgress />
-          <CustomCursor />
-        </>
-      )}
+      <ScrollProgress />
 
       <MenuOverlay
         open={menuOpen}
@@ -177,19 +146,13 @@ export default function App() {
         onToggleSound={sound.toggle}
       />
 
-      {entered && detail && (
+      {detail && (
         <ProjectDetail
           project={detail}
           onClose={closeProject}
           onNavigate={openProject}
         />
       )}
-
-      {introMounted && (
-        <Intro onEnter={handleEnter} onExitComplete={() => setIntroMounted(false)} />
-      )}
-
-      <div className="grain-overlay" aria-hidden="true" />
     </>
   )
 }

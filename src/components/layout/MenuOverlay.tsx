@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { ArrowUpRight, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowUpRight, Clock, Volume2, VolumeX, X } from 'lucide-react'
 import { site } from '../../data'
 import { useLocalTime } from '../../hooks/useLocalTime'
 import { StarMark } from '../ui/StarMark'
@@ -12,6 +12,14 @@ interface MenuOverlayProps {
   onToggleSound: () => void
 }
 
+const ACCENT_DOTS = [
+  'bg-pink',
+  'bg-lavender',
+  'bg-butter',
+  'bg-mint',
+  'bg-peach',
+]
+
 export function MenuOverlay({
   open,
   onClose,
@@ -19,17 +27,15 @@ export function MenuOverlay({
   soundEnabled,
   onToggleSound,
 }: MenuOverlayProps) {
-  const time = useLocalTime()
-  const firstLinkRef = useRef<HTMLAnchorElement>(null)
-  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const localTime = useLocalTime()
 
   useEffect(() => {
     if (!open) return
 
-    previousFocusRef.current = document.activeElement as HTMLElement | null
-    const timer = window.setTimeout(() => {
-      firstLinkRef.current?.focus({ preventScroll: true })
-    }, 80)
+    const frame = window.requestAnimationFrame(() => {
+      closeRef.current?.focus({ preventScroll: true })
+    })
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -39,137 +45,93 @@ export function MenuOverlay({
     }
 
     window.addEventListener('keydown', onKeyDown)
-
     return () => {
-      window.clearTimeout(timer)
+      window.cancelAnimationFrame(frame)
       window.removeEventListener('keydown', onKeyDown)
-      previousFocusRef.current?.focus({ preventScroll: true })
     }
   }, [open, onClose])
 
+  if (!open) return null
+
   return (
     <div
-      id="menu-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="Site menu"
-      aria-hidden={!open}
-      inert={!open}
+      aria-label="Navigation menu"
       data-lenis-prevent
-      className={`fixed inset-0 z-[110] flex flex-col overflow-y-auto bg-void transition-[opacity,visibility] duration-500 ease-out ${
-        open ? 'visible opacity-100' : 'invisible opacity-0'
-      }`}
+      className="fixed inset-0 z-[100] flex flex-col justify-between overflow-y-auto bg-cream/98 p-6 backdrop-blur-xl"
     >
-      <div className="grid-lines pointer-events-none absolute inset-0 opacity-50" aria-hidden="true" />
+      {/* Ambient soft blobs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-[20vw] top-1/2 h-[65vw] w-[65vw] -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(196,243,106,0.11)_0%,rgba(196,243,106,0.02)_45%,transparent_70%)]"
+        className="pointer-events-none fixed -right-24 -top-24 h-72 w-72 rounded-full bg-lavender/35 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -bottom-24 -left-24 h-72 w-72 rounded-full bg-pink/35 blur-3xl"
       />
 
-      <div className="relative z-10 flex min-h-full flex-col">
-        <div className="shell flex items-center justify-between gap-4 py-5 sm:py-6">
-          <span className="flex items-center gap-2.5 font-mono text-[9px] uppercase tracking-[0.22em] text-smoke">
-            <StarMark className="h-2.5 w-2.5 text-lime" />
-            Navigation
-          </span>
+      <div className="relative z-10 flex items-center justify-between">
+        <span className="inline-flex items-center gap-1.5 font-display text-2xl font-bold text-plum">
+          Olivia
+          <StarMark className="h-4 w-4 text-butter" />
+        </span>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="group flex items-center gap-2.5 font-mono text-[9px] uppercase tracking-[0.2em] text-chalk transition-colors hover:text-lime sm:text-[10px]"
-            aria-label="Close menu"
-          >
-            Close
-            <span className="grid h-8 w-8 place-items-center border border-white/15 transition-colors duration-300 group-hover:border-lime/60">
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-          </button>
-        </div>
-
-        <nav
-          aria-label="Main menu"
-          className="shell flex flex-1 flex-col justify-center py-10 sm:py-14"
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Close navigation menu"
+          className="grid h-11 w-11 place-items-center rounded-full border border-plum/12 bg-cream-soft text-plum shadow-sm transition-colors hover:bg-pink-soft"
         >
-          {site.nav.map((item, index) => (
-            <a
-              key={item.id}
-              ref={index === 0 ? firstLinkRef : undefined}
-              href={item.href}
-              onClick={(event) => {
-                event.preventDefault()
-                onNavigate(item.id)
-              }}
-              style={{
-                transitionDelay: open ? `${120 + index * 70}ms` : '0ms',
-              }}
-              className={`group flex items-center gap-4 border-t border-white/12 py-4 transition-[opacity,transform] duration-500 ease-expo sm:gap-8 sm:py-5 ${
-                open ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
-              }`}
-            >
-              <span className="w-8 shrink-0 font-mono text-[9px] uppercase tracking-[0.18em] text-lime sm:text-[10px]">
-                0{index + 1}
-              </span>
-              <span className="text-[clamp(2.9rem,11vw,9rem)] font-medium uppercase leading-[0.82] tracking-[-0.055em] text-chalk transition-colors duration-300 group-hover:text-lime">
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <nav aria-label="Mobile menu" className="relative z-10 my-8 flex flex-col gap-3">
+        {site.nav.map((item, idx) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onNavigate(item.id)}
+            className="pastel-surface group flex items-center justify-between rounded-3xl px-6 py-4 text-left transition-transform duration-200 active:scale-[0.98]"
+          >
+            <span className="flex items-center gap-3.5">
+              <span
+                className={`h-3.5 w-3.5 rounded-full ${ACCENT_DOTS[idx % ACCENT_DOTS.length]} ring-4 ring-cream`}
+              />
+              <span className="font-display text-2xl font-semibold text-plum">
                 {item.label}
               </span>
-              <ArrowUpRight
-                className="ml-auto h-6 w-6 shrink-0 text-dim transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-lime sm:h-9 sm:w-9"
-                aria-hidden="true"
-              />
-            </a>
-          ))}
-          <div className="border-t border-white/12" />
-        </nav>
+            </span>
+            <ArrowUpRight className="h-5 w-5 text-plum/45 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-plum" />
+          </button>
+        ))}
+      </nav>
 
-        <div className="shell grid gap-6 border-t border-white/10 py-6 sm:grid-cols-12 sm:items-end sm:py-8">
-          <div className="sm:col-span-4">
-            <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-dim">
-              Get in touch
-            </p>
-            <a
-              href={site.links.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center gap-2 text-[14px] text-chalk transition-colors hover:text-lime"
-            >
-              GitHub / @owlleeve
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-
-          <div className="sm:col-span-3">
-            <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-dim">
-              Local time
-            </p>
-            <p className="mt-2 text-[14px] text-smoke">Semarang, ID — {time}</p>
-          </div>
-
-          <div className="sm:col-span-3">
-            <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-dim">
-              Availability
-            </p>
-            <p className="mt-2 flex items-center gap-2 text-[14px] text-smoke">
-              <span className="h-1.5 w-1.5 rounded-full bg-lime" />
-              Open to opportunities
-            </p>
-          </div>
-
-          <div className="sm:col-span-2 sm:text-right">
-            <button
-              type="button"
-              onClick={onToggleSound}
-              aria-pressed={soundEnabled}
-              className="inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-smoke transition-colors hover:text-lime"
-            >
-              {soundEnabled ? (
-                <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
-              Sound {soundEnabled ? 'on' : 'off'}
-            </button>
-          </div>
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-plum/10 bg-cream-soft/90 px-5 py-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-plum-soft">
+          <Clock className="h-4 w-4 text-lavender" aria-hidden="true" />
+          <span>Semarang · {localTime} WIB</span>
         </div>
+
+        <button
+          type="button"
+          onClick={onToggleSound}
+          className="inline-flex items-center gap-2 rounded-full bg-lavender-soft px-4 py-2 text-xs font-bold text-plum"
+        >
+          {soundEnabled ? (
+            <>
+              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Sound On
+            </>
+          ) : (
+            <>
+              <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
+              Sound Off
+            </>
+          )}
+        </button>
       </div>
     </div>
   )

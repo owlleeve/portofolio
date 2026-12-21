@@ -10,7 +10,7 @@ import type { SiteConfig } from '../types'
  */
 export const site: SiteConfig = {
   name: 'Olivia Oktaviani',
-  role: 'Informatics Student & Software Developer',
+  role: 'Informatics Student @ UNDIP',
   location: 'Semarang, Indonesia',
   university: 'Universitas Diponegoro',
   availability: 'Open to opportunities',
@@ -43,8 +43,10 @@ export const site: SiteConfig = {
     email: null,
   },
   nav: [
-    { label: 'Works', href: '#works', id: 'works' },
     { label: 'About', href: '#about', id: 'about' },
+    { label: 'Projects', href: '#works', id: 'works' },
+    { label: 'Experience', href: '#experience', id: 'experience' },
+    { label: 'Skills', href: '#skills', id: 'skills' },
     { label: 'Contact', href: '#contact', id: 'contact' },
   ],
 }

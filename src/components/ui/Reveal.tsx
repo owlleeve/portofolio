@@ -5,14 +5,14 @@ interface RevealProps {
   children: ReactNode
   className?: string
   delay?: number
-  distance?: number
+  y?: number
 }
 
 export function Reveal({
   children,
-  className,
+  className = '',
   delay = 0,
-  distance = 26,
+  y = 24,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -25,16 +25,17 @@ export function Reveal({
     media.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.fromTo(
         element,
-        { y: distance, autoAlpha: 0 },
+        { y, autoAlpha: 0 },
         {
           y: 0,
           autoAlpha: 1,
-          duration: 1,
-          ease: 'power3.out',
+          duration: 0.8,
           delay,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,visibility',
           scrollTrigger: {
             trigger: element,
-            start: 'top 92%',
+            start: 'top 90%',
             once: true,
           },
         },
@@ -42,7 +43,7 @@ export function Reveal({
     })
 
     return () => media.revert()
-  }, [delay, distance])
+  }, [delay, y])
 
   return (
     <div ref={ref} className={className}>

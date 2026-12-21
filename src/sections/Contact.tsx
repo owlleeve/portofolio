@@ -1,154 +1,139 @@
-import { ArrowUpRight, Plus } from 'lucide-react'
+import { ArrowRight, Mail } from 'lucide-react'
 import { site } from '../data'
-import { useLocalTime } from '../hooks/useLocalTime'
-import { SectionHeading } from '../components/ui/SectionHeading'
+import { Reveal } from '../components/ui/Reveal'
+import { GitHubIcon, LinkedInIcon } from '../components/ui/SocialIcons'
 import { StarMark } from '../components/ui/StarMark'
 
-interface ContactEntry {
-  label: string
-  detail: string
-  href: string | null
-  external: boolean
-}
-
 export function Contact() {
-  const time = useLocalTime()
-
-  const entries: ContactEntry[] = [
-    {
-      label: 'GitHub',
-      detail: '@owlleeve',
-      href: site.links.github,
-      external: true,
-    },
-    {
-      label: 'LinkedIn',
-      detail: site.links.linkedin ?? 'Add LinkedIn URL',
-      href: site.links.linkedin,
-      external: true,
-    },
-    {
-      label: 'Email',
-      detail: site.links.email ?? 'Add email address',
-      href: site.links.email ? `mailto:${site.links.email}` : null,
-      external: false,
-    },
-  ]
+  const primaryHref = site.links.email
+    ? `mailto:${site.links.email}`
+    : site.links.github
+  const primaryLabel = site.links.email ? 'Send Message' : 'Visit My GitHub'
 
   return (
     <section
       id="contact"
-      aria-labelledby="contact-title"
-      className="relative overflow-hidden border-t border-white/10 py-20 sm:py-24 lg:py-32"
+      className="relative overflow-hidden bg-cream pb-20 pt-10 sm:pb-28 sm:pt-14"
     >
-      <StarMark
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-20 h-80 w-80 text-lime/[0.035] sm:-right-10 sm:h-[28rem] sm:w-[28rem] lg:h-[34rem] lg:w-[34rem]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[60vw] w-[60vw] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(196,243,106,0.06)_0%,transparent_66%)]"
-      />
+      <div className="shell relative z-10">
+        <Reveal>
+          <div className="pastel-surface relative overflow-hidden rounded-[2.5rem] p-6 sm:p-10 lg:p-14">
+            {/* Soft pastel aurora */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 rounded-full bg-butter/35 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-24 right-0 h-80 w-80 rounded-full bg-lavender/35 blur-3xl"
+            />
 
-      <div className="shell relative">
-        <SectionHeading
-          index="05"
-          title="Contact"
-          meta="Open / Connect"
-          id="contact-title"
-          large
-        />
-
-        <div className="mt-9 grid gap-6 md:grid-cols-12 md:items-end">
-          <p className="max-w-xl text-[clamp(1.2rem,2.5vw,2rem)] font-medium leading-[1.25] tracking-[-0.025em] text-chalk md:col-span-7">
-            {site.contactIntro}
-          </p>
-          <div className="flex flex-col gap-2 font-mono text-[8.5px] uppercase tracking-[0.18em] text-dim md:col-span-4 md:col-start-9 md:items-end">
-            <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-lime" />
-              {site.availability}
-            </span>
-            <span>Semarang, ID — {time} WIB</span>
-          </div>
-        </div>
-
-        <ul className="mt-12 border-t border-white/15 sm:mt-16">
-          {entries.map((entry, index) => {
-            const content = (
-              <div className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 py-5 sm:grid-cols-[2.5rem_1fr_auto] sm:gap-5 sm:py-6">
-                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-lime">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-
-                <div className="min-w-0">
-                  <span
-                    className={`block text-[clamp(2.3rem,6.5vw,6rem)] font-medium uppercase leading-[0.85] tracking-[-0.05em] transition-colors duration-300 ${
-                      entry.href ? 'text-chalk group-hover:text-lime' : 'text-chalk/30'
-                    }`}
-                  >
-                    {entry.label}
-                  </span>
-                  <span
-                    className={`mt-2 flex items-center gap-2 font-mono text-[8px] uppercase tracking-[0.16em] ${
-                      entry.href
-                        ? 'text-smoke'
-                        : 'border-b border-dashed border-white/20 pb-1 text-dim'
-                    }`}
-                  >
-                    {entry.detail}
-                    {!entry.href && (
-                      <span className="flex items-center gap-1 text-dim">
-                        <Plus className="h-2.5 w-2.5" aria-hidden="true" />
-                        Placeholder
-                      </span>
-                    )}
-                  </span>
+            <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+              {/* Left column: friendly message & links */}
+              <div className="lg:col-span-6">
+                <div className="inline-flex items-center gap-2 rounded-full bg-butter-soft px-3.5 py-1 text-xs font-bold text-plum">
+                  <StarMark className="h-3 w-3 text-peach" />
+                  <span>Say Hello</span>
                 </div>
 
-                <span className="grid h-10 w-10 place-items-center border border-white/10 text-smoke transition-all duration-300 group-hover:border-lime/60 group-hover:text-lime sm:h-12 sm:w-12">
-                  {entry.href ? (
-                    <ArrowUpRight
-                      className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:h-5 sm:w-5"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <Plus className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </span>
-              </div>
-            )
+                <h2 className="mt-3 font-display text-[clamp(2.3rem,5.5vw,3.6rem)] font-bold leading-[1.04] tracking-[-0.025em] text-plum">
+                  Let&apos;s Connect!
+                </h2>
 
-            return (
-              <li key={entry.label} className="border-b border-white/10">
-                {entry.href ? (
+                <p className="mt-4 max-w-[42ch] text-base leading-relaxed text-plum-soft sm:text-[18px]">
+                  {site.contactIntro}
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-3.5">
                   <a
-                    href={entry.href}
-                    target={entry.external ? '_blank' : undefined}
-                    rel={entry.external ? 'noopener noreferrer' : undefined}
-                    className="group block"
+                    href={primaryHref}
+                    target={site.links.email ? undefined : '_blank'}
+                    rel={site.links.email ? undefined : 'noopener noreferrer'}
+                    className="btn-plum px-7 py-3.5 text-[15px]"
                   >
-                    {content}
+                    <span>{primaryLabel}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
-                ) : (
-                  <div
-                    className="group block"
-                    aria-label={`${entry.label} — not yet available`}
-                  >
-                    {content}
-                  </div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+                </div>
 
-        <div className="mt-7 flex flex-col justify-between gap-3 font-mono text-[8px] uppercase leading-relaxed tracking-[0.16em] text-dim sm:flex-row sm:items-center">
-          <p className="max-w-sm">{site.contactNote}</p>
-          <p className="flex items-center gap-2">
-            <StarMark className="h-2.5 w-2.5 text-lime" />
-            Open to internships & collaborations
-          </p>
-        </div>
+                {/* Social icon pills */}
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <a
+                    href={site.links.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub profile"
+                    title="GitHub — owlleeve"
+                    className="inline-flex items-center gap-2 rounded-full bg-plum px-4 py-2.5 text-xs font-bold text-cream shadow-sm transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#493957]"
+                  >
+                    <GitHubIcon className="h-4 w-4" aria-hidden="true" />
+                    <span>GitHub</span>
+                  </a>
+
+                  {site.links.email ? (
+                    <a
+                      href={`mailto:${site.links.email}`}
+                      aria-label="Send email"
+                      className="inline-flex items-center gap-2 rounded-full bg-plum px-4 py-2.5 text-xs font-bold text-cream shadow-sm transition-transform duration-200 hover:-translate-y-0.5"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                      <span>Email</span>
+                    </a>
+                  ) : (
+                    <span
+                      aria-disabled="true"
+                      title="Email link is being updated"
+                      className="inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-dashed border-plum/20 bg-cream px-4 py-2.5 text-xs font-bold text-plum-muted"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden="true" />
+                      <span>Email · Updating</span>
+                    </span>
+                  )}
+
+                  {site.links.linkedin ? (
+                    <a
+                      href={site.links.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn profile"
+                      className="inline-flex items-center gap-2 rounded-full bg-plum px-4 py-2.5 text-xs font-bold text-cream shadow-sm transition-transform duration-200 hover:-translate-y-0.5"
+                    >
+                      <LinkedInIcon className="h-4 w-4" aria-hidden="true" />
+                      <span>LinkedIn</span>
+                    </a>
+                  ) : (
+                    <span
+                      aria-disabled="true"
+                      title="LinkedIn link is being updated"
+                      className="inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-dashed border-plum/20 bg-cream px-4 py-2.5 text-xs font-bold text-plum-muted"
+                    >
+                      <LinkedInIcon className="h-4 w-4" aria-hidden="true" />
+                      <span>LinkedIn · Updating</span>
+                    </span>
+                  )}
+                </div>
+
+                {site.contactNote && (
+                  <p className="mt-4 text-xs font-semibold text-plum-muted">
+                    {site.contactNote}
+                  </p>
+                )}
+              </div>
+
+              {/* Right column: Launching pastel rocket illustration */}
+              <div className="relative mx-auto w-full max-w-[380px] sm:max-w-[460px] lg:col-span-6 lg:max-w-none">
+                <div className="animate-float-gentle relative aspect-[4/3] w-full">
+                  <img
+                    src="/illustrations/contact-rocket.jpg"
+                    alt="Whimsical pastel rocket launching through soft lavender and pink clouds"
+                    className="illustration-blend h-full w-full object-contain select-none"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   )

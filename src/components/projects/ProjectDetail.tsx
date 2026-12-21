@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Calendar,
+  ExternalLink,
+  Sparkles,
+  X,
+} from 'lucide-react'
+import { GitHubIcon } from '../ui/SocialIcons'
 import { projects } from '../../data'
-import type { Project } from '../../types'
-import { gsap } from '../../lib/gsap'
 import { useReducedMotion } from '../../hooks/useMediaQuery'
-import { ProjectArtwork } from '../ui/ProjectArtwork'
+import { gsap } from '../../lib/gsap'
+import type { Project } from '../../types'
+import { PastelPlanet } from '../ui/SpaceDecor'
 import { StarMark } from '../ui/StarMark'
+import { getPlanetTheme } from './planetThemes'
 
 interface ProjectDetailProps {
   project: Project
@@ -19,9 +29,13 @@ export function ProjectDetail({
   onNavigate,
 }: ProjectDetailProps) {
   const rootRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const closingRef = useRef(false)
   const reducedMotion = useReducedMotion()
+
+  const theme = getPlanetTheme(project.id)
+  const Icon = theme.icon
 
   const index = projects.findIndex((item) => item.id === project.id)
   const previous = index > 0 ? projects[index - 1] : projects[projects.length - 1]
@@ -38,16 +52,17 @@ export function ProjectDetail({
 
     gsap
       .timeline({ onComplete: onClose })
-      .to('[data-detail-content]', {
+      .to(panelRef.current, {
         y: 18,
+        scale: 0.97,
         autoAlpha: 0,
-        duration: 0.35,
+        duration: 0.25,
         ease: 'power2.in',
       })
       .to(
         rootRef.current,
-        { autoAlpha: 0, duration: 0.45, ease: 'power2.inOut' },
-        0.06,
+        { autoAlpha: 0, duration: 0.22, ease: 'power2.inOut' },
+        0.04,
       )
   }, [onClose, reducedMotion])
 
@@ -65,7 +80,6 @@ export function ProjectDetail({
     }
 
     window.addEventListener('keydown', onKeyDown)
-
     return () => {
       window.cancelAnimationFrame(frame)
       window.removeEventListener('keydown', onKeyDown)
@@ -74,21 +88,26 @@ export function ProjectDetail({
   }, [requestClose])
 
   useLayoutEffect(() => {
-    const root = rootRef.current
-    if (!root) return
+    closingRef.current = false
+    const panel = panelRef.current
+    if (!panel) return
 
-    root.scrollTo({ top: 0, behavior: 'auto' })
+    panel.scrollTo({ top: 0, behavior: 'auto' })
 
     const media = gsap.matchMedia()
-
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('[data-detail-reveal]', {
-        y: 30,
-        autoAlpha: 0,
-        duration: 0.9,
-        stagger: 0.055,
-        ease: 'power3.out',
-      })
+      gsap.fromTo(
+        panel,
+        { y: 20, scale: 0.98, autoAlpha: 0 },
+        {
+          y: 0,
+          scale: 1,
+          autoAlpha: 1,
+          duration: 0.35,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity,visibility',
+        },
+      )
     })
 
     return () => media.revert()
@@ -100,95 +119,119 @@ export function ProjectDetail({
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-detail-title"
-      className="fixed inset-0 z-[115] overflow-y-auto bg-void detail-scroll"
       data-lenis-prevent
+      onClick={(event) => {
+        if (event.target === rootRef.current) requestClose()
+      }}
+      className="fixed inset-0 z-[115] flex items-center justify-center bg-plum/35 p-3 backdrop-blur-md sm:p-6"
     >
-      <div className="min-h-full">
-        <div className="sticky top-0 z-20 border-b border-white/10 bg-void/90 backdrop-blur-xl">
-          <div className="shell flex items-center justify-between gap-4 py-4">
-            <span className="flex items-center gap-2.5 font-mono text-[9px] uppercase tracking-[0.2em] text-smoke">
-              <StarMark className="h-2.5 w-2.5 text-lime" />
-              ({project.index}) Project detail
-            </span>
-            <button
-              ref={closeRef}
-              type="button"
-              onClick={requestClose}
-              className="group flex items-center gap-2.5 font-mono text-[9px] uppercase tracking-[0.2em] text-chalk transition-colors hover:text-lime sm:text-[10px]"
-            >
-              Close
-              <span className="grid h-8 w-8 place-items-center border border-white/15 transition-colors duration-300 group-hover:border-lime/60">
-                <X className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-            </button>
-          </div>
+      <div
+        ref={panelRef}
+        className="detail-scroll relative max-h-[92vh] w-full max-w-[820px] overflow-y-auto rounded-[2rem] border border-plum/12 bg-cream shadow-2xl"
+      >
+        {/* Sticky modal header */}
+        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-plum/8 bg-cream/92 px-5 py-4 backdrop-blur-md sm:px-8">
+          <span className="inline-flex items-center gap-2 font-display text-sm font-semibold text-plum-soft">
+            <StarMark className="h-3.5 w-3.5 text-butter" />
+            Planet {project.index} · Project Details
+          </span>
+
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={requestClose}
+            aria-label="Close project details"
+            className="grid h-9 w-9 place-items-center rounded-full border border-plum/12 bg-cream-soft text-plum transition-colors hover:bg-pink-soft"
+          >
+            <X className="h-4.5 w-4.5" aria-hidden="true" />
+          </button>
         </div>
 
-        <div data-detail-content className="shell pb-20 pt-9 sm:pb-28 sm:pt-14">
-          <div data-detail-reveal className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[9px] uppercase tracking-[0.2em] text-dim">
-            <span className="text-lime">{project.category}</span>
-            <span className="h-px w-6 bg-white/20" />
-            <span>{project.year ?? 'Year to be confirmed'}</span>
+        <div className="p-5 sm:p-8">
+          {/* Top banner with planet visual */}
+          <div className="relative overflow-hidden rounded-[1.75rem] border border-plum/8 bg-gradient-to-br from-lavender-soft/65 via-cream-soft to-pink-soft/55 p-6 sm:p-8">
+            <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+              <div className="animate-float-slow relative grid h-32 w-32 shrink-0 place-items-center sm:h-36 sm:w-36">
+                <PastelPlanet
+                  palette={theme.palette}
+                  ring={theme.ring}
+                  ringTilt={theme.ringTilt}
+                  className="h-full w-full drop-shadow-[0_14px_22px_rgba(56,44,67,0.18)]"
+                />
+                <span className="pointer-events-none absolute grid h-12 w-12 place-items-center rounded-2xl bg-cream/90 text-plum shadow-sm">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+              </div>
+
+              <div className="text-center sm:text-left">
+                <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                  <span
+                    className={`rounded-full px-3.5 py-1 text-xs font-bold text-plum ${theme.pillBg}`}
+                  >
+                    {project.category}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-cream/90 px-3 py-1 text-xs font-bold text-plum-muted">
+                    <Calendar className="h-3 w-3" aria-hidden="true" />
+                    {project.year ?? 'Year to be confirmed'}
+                  </span>
+                </div>
+
+                <h2
+                  id="project-detail-title"
+                  className="mt-3 font-display text-3xl font-bold tracking-[-0.02em] text-plum sm:text-4xl"
+                >
+                  {project.name}
+                </h2>
+              </div>
+            </div>
           </div>
 
-          <h1
-            id="project-detail-title"
-            data-detail-reveal
-            className="mt-5 max-w-[1400px] text-[clamp(2.9rem,8.5vw,8.5rem)] font-medium uppercase leading-[0.83] tracking-[-0.055em] text-chalk"
-          >
-            {project.name}
-          </h1>
-
-          <div
-            data-detail-reveal
-            className="mt-9 aspect-[4/3] w-full max-w-[900px] overflow-hidden border border-white/12 bg-panel"
-          >
-            <ProjectArtwork
-              variant={project.artwork}
-              className="h-full w-full"
-            />
-          </div>
-
-          <div className="mt-10 grid gap-10 border-t border-white/12 pt-8 md:grid-cols-12 md:gap-6">
+          {/* Body content */}
+          <div className="mt-6 grid gap-6 md:grid-cols-12">
             <div className="md:col-span-7">
-              <p className="max-w-[58ch] text-[17px] leading-[1.65] text-chalk/85 sm:text-[21px]">
+              <h3 className="font-display text-sm font-bold uppercase tracking-[0.12em] text-plum-muted">
+                Overview
+              </h3>
+              <p className="mt-2.5 text-base leading-[1.75] text-plum-soft">
                 {project.description}
               </p>
 
               {project.note && (
-                <p className="mt-7 flex max-w-lg items-start gap-2.5 border-l border-lime/50 pl-4 font-mono text-[9.5px] uppercase leading-relaxed tracking-[0.14em] text-smoke">
-                  <StarMark className="mt-0.5 h-2.5 w-2.5 shrink-0 text-lime" />
-                  {project.note}
-                </p>
+                <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-butter bg-butter-soft/75 p-4 text-sm font-semibold text-plum-soft">
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-peach" aria-hidden="true" />
+                  <span>{project.note}</span>
+                </div>
               )}
             </div>
 
-            <dl className="grid gap-6 md:col-span-4 md:col-start-9">
+            <div className="flex flex-col gap-5 md:col-span-5">
               <div>
-                <dt className="font-mono text-[8.5px] uppercase tracking-[0.2em] text-dim">
-                  Stack
-                </dt>
-                <dd className="mt-2.5 flex flex-wrap gap-x-2.5 gap-y-1.5 text-[12px] uppercase tracking-[0.08em] text-smoke">
+                <h3 className="font-display text-sm font-bold uppercase tracking-[0.12em] text-plum-muted">
+                  Technologies
+                </h3>
+                <div className="mt-2.5 flex flex-wrap gap-2">
                   {project.tags.length > 0 ? (
                     project.tags.map((tag) => (
-                      <span key={tag} className="flex items-center gap-2.5">
+                      <span
+                        key={tag}
+                        className={`rounded-full border px-3 py-1 text-xs font-bold text-plum ${theme.chipBg}`}
+                      >
                         {tag}
-                        <StarMark className="h-1.5 w-1.5 text-lime/70" />
                       </span>
                     ))
                   ) : (
-                    <span className="border-b border-dashed border-white/20 pb-0.5 font-mono text-[9px] uppercase tracking-[0.14em]">
-                      To be documented
+                    <span className="rounded-full border border-dashed border-plum/20 bg-cream-soft px-3 py-1 text-xs font-semibold text-plum-muted">
+                      Stack to be documented
                     </span>
                   )}
-                </dd>
+                </div>
               </div>
 
               <div>
-                <dt className="font-mono text-[8.5px] uppercase tracking-[0.2em] text-dim">
+                <h3 className="font-display text-sm font-bold uppercase tracking-[0.12em] text-plum-muted">
                   Links
-                </dt>
-                <dd className="mt-2.5 flex flex-col items-start gap-2.5">
+                </h3>
+                <div className="mt-2.5 flex flex-col gap-2.5">
                   {project.links.length > 0 ? (
                     project.links.map((link) => (
                       <a
@@ -196,47 +239,46 @@ export function ProjectDetail({
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group/link inline-flex items-center gap-2 text-[13px] text-chalk transition-colors hover:text-lime"
+                        className={
+                          link.kind === 'demo'
+                            ? 'btn-plum w-full px-4 py-2.5 text-sm'
+                            : 'btn-lavender w-full px-4 py-2.5 text-sm'
+                        }
                       >
-                        <span className="border-b border-white/25 pb-0.5 transition-colors group-hover/link:border-lime">
-                          {link.label}
-                        </span>
-                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" aria-hidden="true" />
+                        {link.kind === 'repository' ? (
+                          <GitHubIcon className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                        )}
+                        <span>{link.label}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     ))
                   ) : (
-                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-dim">
-                      Not yet available
+                    <span className="rounded-2xl border border-dashed border-plum/18 bg-cream-soft px-4 py-2.5 text-xs font-semibold text-plum-muted">
+                      Repository &amp; demo not yet published
                     </span>
                   )}
-                </dd>
+                </div>
               </div>
-
-              <div>
-                <dt className="font-mono text-[8.5px] uppercase tracking-[0.2em] text-dim">
-                  Year
-                </dt>
-                <dd className="mt-2.5 text-[13px] text-smoke">
-                  {project.year ?? 'To be confirmed'}
-                </dd>
-              </div>
-            </dl>
+            </div>
           </div>
 
-          <div className="mt-16 grid gap-4 border-t border-white/12 pt-8 sm:grid-cols-2 sm:gap-6">
+          {/* Previous / Next navigation */}
+          <div className="mt-8 grid grid-cols-2 gap-3 border-t border-plum/10 pt-6">
             <button
               type="button"
               onClick={() => onNavigate(previous)}
-              className="group flex items-center gap-4 text-left"
+              className="group flex items-center gap-3 rounded-2xl border border-plum/10 bg-cream-soft p-3 text-left transition-colors hover:bg-lavender-soft/60"
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center border border-white/15 transition-colors duration-300 group-hover:border-lime/60 group-hover:text-lime">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream text-plum shadow-xs">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </span>
-              <span>
-                <span className="block font-mono text-[8px] uppercase tracking-[0.2em] text-dim">
-                  Previous project
+              <span className="min-w-0">
+                <span className="block text-[11px] font-bold text-plum-muted">
+                  Previous
                 </span>
-                <span className="mt-1 block text-[15px] uppercase tracking-[-0.01em] text-chalk transition-colors group-hover:text-lime">
+                <span className="block truncate font-display text-sm font-bold text-plum">
                   {previous.name}
                 </span>
               </span>
@@ -245,17 +287,17 @@ export function ProjectDetail({
             <button
               type="button"
               onClick={() => onNavigate(next)}
-              className="group flex items-center justify-end gap-4 text-right sm:text-right"
+              className="group flex items-center justify-end gap-3 rounded-2xl border border-plum/10 bg-cream-soft p-3 text-right transition-colors hover:bg-pink-soft/60"
             >
-              <span>
-                <span className="block font-mono text-[8px] uppercase tracking-[0.2em] text-dim">
-                  Next project
+              <span className="min-w-0">
+                <span className="block text-[11px] font-bold text-plum-muted">
+                  Next
                 </span>
-                <span className="mt-1 block text-[15px] uppercase tracking-[-0.01em] text-chalk transition-colors group-hover:text-lime">
+                <span className="block truncate font-display text-sm font-bold text-plum">
                   {next.name}
                 </span>
               </span>
-              <span className="grid h-10 w-10 shrink-0 place-items-center border border-white/15 transition-colors duration-300 group-hover:border-lime/60 group-hover:text-lime">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream text-plum shadow-xs">
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
             </button>

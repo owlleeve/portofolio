@@ -1,120 +1,165 @@
-import { useLayoutEffect, useRef } from 'react'
+import { GraduationCap, MapPin, Sparkles } from 'lucide-react'
 import { site } from '../data'
-import { gsap } from '../lib/gsap'
 import { Reveal } from '../components/ui/Reveal'
-import { SectionHeading } from '../components/ui/SectionHeading'
+import { PastelPlanet } from '../components/ui/SpaceDecor'
 import { StarMark } from '../components/ui/StarMark'
 
-const words = site.about.split(' ')
+const FOCUS_STYLES = [
+  'bg-lavender-soft/80 border-lavender/50',
+  'bg-pink-soft/80 border-pink/50',
+  'bg-mint-soft/80 border-mint/60',
+]
 
 export function About() {
-  const paragraphRef = useRef<HTMLParagraphElement>(null)
-
-  useLayoutEffect(() => {
-    const paragraph = paragraphRef.current
-    if (!paragraph) return
-
-    const media = gsap.matchMedia()
-
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from(paragraph.querySelectorAll('[data-about-word]'), {
-        y: 22,
-        autoAlpha: 0,
-        duration: 0.7,
-        stagger: 0.012,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: paragraph,
-          start: 'top 82%',
-          once: true,
-        },
-      })
-    })
-
-    return () => media.revert()
-  }, [])
-
   return (
     <section
       id="about"
-      aria-labelledby="about-title"
-      className="relative border-t border-white/10 py-20 sm:py-24 lg:py-32"
+      className="relative overflow-hidden bg-cream py-16 sm:py-24 lg:py-28"
     >
-      <div className="shell">
-        <SectionHeading
-          index="02"
-          title="About"
-          meta="Background / Focus"
-          id="about-title"
-        />
+      {/* Soft pastel backdrop glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 top-1/4 h-80 w-80 rounded-full bg-lavender/30 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 bottom-12 h-72 w-72 rounded-full bg-peach/25 blur-3xl"
+      />
 
-        <div className="mt-12 grid gap-10 sm:mt-16 md:grid-cols-12 md:gap-6">
-          <div className="md:col-span-2">
-            <div className="flex items-center gap-2.5 font-mono text-[8.5px] uppercase tracking-[0.2em] text-dim">
-              <span className="h-1.5 w-1.5 rounded-full bg-lime" />
-              Statement
-            </div>
-            <div className="mt-5 hidden flex-col gap-5 font-mono text-[8px] uppercase tracking-[0.18em] text-dim md:flex">
-              <span>Based in</span>
-              <span className="text-smoke">{site.location}</span>
-              <span className="mt-3">Studying</span>
-              <span className="text-smoke">{site.university}</span>
-            </div>
-          </div>
+      <div className="shell relative z-10">
+        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Editorial story column */}
+          <div className="lg:col-span-7">
+            <Reveal>
+              <div className="inline-flex items-center gap-2 rounded-full bg-pink-soft px-3.5 py-1 text-xs font-bold text-plum">
+                <StarMark className="h-3 w-3 text-pink" />
+                <span>About Me</span>
+              </div>
 
-          <div className="md:col-span-9 md:col-start-4">
-            <p
-              ref={paragraphRef}
-              className="max-w-[1120px] text-[clamp(1.65rem,4vw,3.85rem)] font-medium leading-[1.13] tracking-[-0.04em] text-chalk"
-            >
-              {words.map((word, index) => (
-                <span key={`${word}-${index}`}>
-                  <span data-about-word className="inline-block">
-                    {word}
+              <h2 className="mt-3 font-display text-[clamp(2.25rem,5vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.025em] text-plum">
+                A little story about me!
+              </h2>
+
+              <p className="mt-5 max-w-[56ch] text-base leading-[1.75] text-plum-soft sm:text-[17px]">
+                {site.about}
+              </p>
+
+              <p className="mt-4 max-w-[50ch] font-display text-lg font-medium text-plum sm:text-xl">
+                “{site.aboutStatement}”
+              </p>
+            </Reveal>
+
+            {/* Quick editorial info pills matching reference */}
+            <Reveal delay={0.1}>
+              <div className="mt-7 grid gap-3 sm:grid-cols-3">
+                <div className="pastel-surface flex items-center gap-3.5 rounded-3xl px-4 py-3.5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-butter-soft text-plum">
+                    <GraduationCap className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  {index < words.length - 1 ? ' ' : null}
-                </span>
-              ))}
-            </p>
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-bold text-plum">UNDIP</p>
+                    <p className="truncate text-xs font-semibold text-plum-muted">
+                      Informatics
+                    </p>
+                  </div>
+                </div>
 
-            <Reveal delay={0.05}>
-              <div className="mt-12 flex items-start gap-4 border-t border-white/12 pt-6 sm:mt-16 sm:gap-6">
-                <StarMark className="mt-1.5 h-4 w-4 shrink-0 text-lime" />
-                <p className="max-w-[26ch] text-[clamp(1.45rem,3vw,2.7rem)] font-medium leading-[1.08] tracking-[-0.035em] text-outline">
-                  {site.aboutStatement}
-                </p>
+                <div className="pastel-surface flex items-center gap-3.5 rounded-3xl px-4 py-3.5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-pink-soft text-plum">
+                    <MapPin className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-bold text-plum">
+                      Located in
+                    </p>
+                    <p className="truncate text-xs font-semibold text-plum-muted">
+                      Semarang, ID
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pastel-surface flex items-center gap-3.5 rounded-3xl px-4 py-3.5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-mint-soft text-plum">
+                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-bold text-plum">
+                      Availability
+                    </p>
+                    <p className="truncate text-xs font-semibold text-plum-muted">
+                      {site.availability}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Focus areas - asymmetrical colorful cards */}
+            <Reveal delay={0.16}>
+              <div className="mt-6 grid gap-3.5 sm:grid-cols-3">
+                {site.focus.map((item, idx) => (
+                  <div
+                    key={item.title}
+                    className={`rounded-3xl border p-4 transition-transform duration-200 hover:-translate-y-1 ${FOCUS_STYLES[idx % FOCUS_STYLES.length]}`}
+                  >
+                    <h3 className="font-display text-[15px] font-semibold leading-snug text-plum">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed font-medium text-plum-soft">
+                      {item.description}
+                    </p>
+                  </div>
+                ))}
               </div>
             </Reveal>
           </div>
-        </div>
 
-        <div className="mt-16 border-t border-white/12 sm:mt-20">
-          {site.focus.map((item, index) => (
-            <Reveal key={item.title} distance={18}>
-              <div className="group grid gap-2.5 border-b border-white/10 py-6 sm:grid-cols-12 sm:items-baseline sm:gap-6 sm:py-7">
-                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-lime sm:col-span-1">
-                  0{index + 1}
-                </span>
-                <h3 className="text-[15px] font-medium uppercase tracking-[0.08em] text-chalk transition-transform duration-300 group-hover:translate-x-1 sm:col-span-4 sm:text-[16px]">
-                  {item.title}
-                </h3>
-                <p className="max-w-xl text-[13px] leading-relaxed text-smoke sm:col-span-5 sm:col-start-6">
-                  {item.description}
-                </p>
-                <span className="hidden justify-self-end font-mono text-[8px] uppercase tracking-[0.16em] text-dim sm:col-span-2 sm:block">
-                  Focus / 0{index + 1}
-                </span>
+          {/* Right column: Floating Astronaut Olivia */}
+          <div className="relative mx-auto w-full max-w-[360px] sm:max-w-[420px] lg:col-span-5 lg:max-w-none">
+            <Reveal delay={0.12}>
+              <div className="relative">
+                {/* Soft pastel orbital swoosh */}
+                <svg
+                  viewBox="0 0 420 420"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)]"
+                >
+                  <ellipse
+                    cx="210"
+                    cy="215"
+                    rx="185"
+                    ry="95"
+                    transform="rotate(-24 210 215)"
+                    stroke="#C8B6F0"
+                    strokeWidth="2.5"
+                    strokeDasharray="6 8"
+                    opacity="0.7"
+                  />
+                </svg>
+
+                <div className="animate-float-delayed pointer-events-none absolute left-2 top-4 z-20">
+                  <PastelPlanet palette="mint" ring ringTilt={-22} className="h-12 w-12 sm:h-14 sm:w-14" />
+                </div>
+
+                <div className="animate-float-slow pointer-events-none absolute bottom-8 right-2 z-20">
+                  <PastelPlanet palette="pink" className="h-11 w-11 sm:h-14 sm:w-14" />
+                </div>
+
+                <StarMark className="animate-twinkle pointer-events-none absolute right-10 top-6 z-20 h-5 w-5 text-butter" />
+                <StarMark className="animate-twinkle-delayed pointer-events-none absolute bottom-12 left-8 z-20 h-4 w-4 text-lavender" />
+
+                <div className="animate-float-slow relative z-10 aspect-square w-full">
+                  <img
+                    src="/illustrations/about-astronaut.jpg"
+                    alt="Illustration of Olivia as a cheerful astronaut floating in pastel outer space"
+                    className="illustration-blend h-full w-full object-contain select-none"
+                    loading="lazy"
+                  />
+                </div>
               </div>
             </Reveal>
-          ))}
-        </div>
-
-        <div className="mt-7 flex flex-wrap items-center justify-between gap-4 font-mono text-[8.5px] uppercase tracking-[0.18em] text-dim">
-          <span className="flex items-center gap-2">
-            <span className="h-1.5 w-1.5 rounded-full bg-lime" />
-            {site.availability}
-          </span>
-          <span>Undergraduate / Informatics</span>
+          </div>
         </div>
       </div>
     </section>

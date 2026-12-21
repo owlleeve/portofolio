@@ -1,12 +1,10 @@
-import { useEffect, useState } from 'react'
-import { projects } from '../data'
-import type { Project, ProjectViewMode } from '../types'
+import { useState } from 'react'
+import { ModeToggle } from '../components/projects/ModeToggle'
+import { OrbitGallery } from '../components/projects/OrbitGallery'
 import { ProjectList } from '../components/projects/ProjectList'
-import { SpiralGallery } from '../components/projects/SpiralGallery'
-import { SectionHeading } from '../components/ui/SectionHeading'
-import { scrollToSection } from '../lib/smoothScroll'
-import { ScrollTrigger } from '../lib/gsap'
+import { Reveal } from '../components/ui/Reveal'
 import { StarMark } from '../components/ui/StarMark'
+import type { Project, ProjectViewMode } from '../types'
 
 interface WorksProps {
   onOpen: (project: Project) => void
@@ -15,60 +13,44 @@ interface WorksProps {
 export function Works({ onOpen }: WorksProps) {
   const [mode, setMode] = useState<ProjectViewMode>('spiral')
 
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => ScrollTrigger.refresh())
-    return () => window.cancelAnimationFrame(frame)
-  }, [mode])
-
-  const handleModeChange = (next: ProjectViewMode) => {
-    if (next === mode) return
-    setMode(next)
-    window.setTimeout(() => scrollToSection('works'), 60)
-  }
-
   return (
     <section
       id="works"
-      aria-labelledby="works-title"
-      className="relative border-t border-white/10 pt-16 sm:pt-20 lg:pt-24"
+      className="relative overflow-hidden bg-gradient-to-b from-cream via-lavender-soft/35 to-cream py-16 sm:py-24 lg:py-28"
     >
-      <div className="shell">
-        <SectionHeading
-          index="01"
-          title="Selected Works"
-          meta="Spatial / Index"
-          id="works-title"
-        />
+      <div className="shell relative z-10">
+        <Reveal>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-lavender-soft px-3.5 py-1 text-xs font-bold text-plum">
+                <StarMark className="h-3 w-3 text-lavender" />
+                <span>Selected Orbit</span>
+              </div>
 
-        <div className="mt-7 grid gap-5 md:grid-cols-12 md:items-end sm:mt-9">
-          <p className="max-w-xl text-[14px] leading-relaxed text-smoke sm:text-[15px] md:col-span-7">
-            Seven projects across sustainability, mobile tools, institutional
-            systems, and collaborative experiments. Move through the spiral or
-            switch to the index.
-          </p>
-          <div className="flex items-center justify-between gap-4 font-mono text-[9px] uppercase tracking-[0.18em] text-dim md:col-span-4 md:col-start-9 md:justify-end">
-            <span>{String(projects.length).padStart(2, '0')} projects</span>
-            <span className="h-px w-8 bg-white/15" aria-hidden="true" />
-            <span>Two views</span>
-            <StarMark className="h-2.5 w-2.5 text-lime" />
+              <h2 className="mt-3 font-display text-[clamp(2.25rem,5vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.025em] text-plum">
+                My Projects
+              </h2>
+              <p className="mt-2 text-base font-medium text-plum-soft sm:text-[17px]">
+                A collection of things I&apos;ve built — each orbiting as its own little planet.
+              </p>
+            </div>
+
+            <div className="self-start sm:self-end">
+              <ModeToggle mode={mode} onChange={setMode} />
+            </div>
           </div>
-        </div>
-      </div>
+        </Reveal>
 
-      <div className="mt-6 sm:mt-8">
-        {mode === 'spiral' ? (
-          <SpiralGallery
-            projects={projects}
-            onOpen={onOpen}
-            onModeChange={handleModeChange}
-          />
-        ) : (
-          <ProjectList
-            projects={projects}
-            onOpen={onOpen}
-            onModeChange={handleModeChange}
-          />
-        )}
+        <div className="mt-8 sm:mt-10">
+          {mode === 'spiral' ? (
+            <OrbitGallery
+              onOpen={onOpen}
+              onSwitchToList={() => setMode('list')}
+            />
+          ) : (
+            <ProjectList onOpen={onOpen} />
+          )}
+        </div>
       </div>
     </section>
   )

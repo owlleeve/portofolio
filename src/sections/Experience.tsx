@@ -1,79 +1,128 @@
+import { Briefcase, Calendar, GraduationCap, Users } from 'lucide-react'
 import { experience } from '../data'
 import { Reveal } from '../components/ui/Reveal'
-import { SectionHeading } from '../components/ui/SectionHeading'
+import { FlaggedMoon } from '../components/ui/SpaceDecor'
 import { StarMark } from '../components/ui/StarMark'
+import type { ExperienceItem } from '../types'
+
+const KIND_STYLES: Record<
+  ExperienceItem['kind'],
+  { dot: string; badge: string; icon: typeof Briefcase }
+> = {
+  Professional: {
+    dot: 'bg-plum ring-pink/60',
+    badge: 'bg-pink-soft text-plum',
+    icon: Briefcase,
+  },
+  Collaborative: {
+    dot: 'bg-lavender ring-lavender-soft',
+    badge: 'bg-lavender-soft text-plum',
+    icon: Users,
+  },
+  Academic: {
+    dot: 'bg-mint ring-mint-soft',
+    badge: 'bg-mint-soft text-plum',
+    icon: GraduationCap,
+  },
+}
 
 export function Experience() {
   return (
     <section
       id="experience"
-      aria-labelledby="experience-title"
-      className="relative border-t border-white/10 py-20 sm:py-24 lg:py-32"
+      className="relative overflow-hidden bg-cream py-16 sm:py-24 lg:py-28"
     >
-      <div className="shell">
-        <SectionHeading
-          index="03"
-          title="Experience"
-          meta="Professional / Academic"
-          id="experience-title"
-        />
+      {/* Subtle pastel aura */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 bottom-8 h-80 w-80 rounded-full bg-pink/30 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 top-12 h-72 w-72 rounded-full bg-butter/30 blur-3xl"
+      />
 
-        <div className="mt-8 flex flex-col justify-between gap-4 sm:mt-10 sm:flex-row sm:items-end">
-          <p className="max-w-lg text-[14px] leading-relaxed text-smoke sm:text-[15px]">
-            An internship, collaborative software projects, and an academic
-            foundation — the places where the work has taken shape.
-          </p>
-          <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-dim">
-            {String(experience.length).padStart(2, '0')} entries
-          </span>
+      <div className="shell relative z-10">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Left column: Visual timeline */}
+          <div className="lg:col-span-7">
+            <Reveal>
+              <div className="inline-flex items-center gap-2 rounded-full bg-peach-soft px-3.5 py-1 text-xs font-bold text-plum">
+                <StarMark className="h-3 w-3 text-peach" />
+                <span>Journey</span>
+              </div>
+
+              <h2 className="mt-3 font-display text-[clamp(2.25rem,5vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.025em] text-plum">
+                Experience
+              </h2>
+              <p className="mt-2 text-base font-medium text-plum-soft sm:text-[17px]">
+                My learning journey across internships, campus, and collaborative teams.
+              </p>
+            </Reveal>
+
+            <div className="relative mt-9 pl-7 sm:pl-9">
+              {/* Vertical pastel timeline spine */}
+              <div
+                aria-hidden="true"
+                className="absolute bottom-4 left-[11px] top-3 w-[3px] rounded-full bg-gradient-to-b from-plum via-lavender to-pink/60 sm:left-[13px]"
+              />
+
+              <ol className="flex flex-col gap-5">
+                {experience.map((item, idx) => {
+                  const style = KIND_STYLES[item.kind]
+                  const KindIcon = style.icon
+
+                  return (
+                    <li key={item.id} className="relative">
+                      <Reveal delay={idx * 0.06}>
+                        {/* Timeline planet node */}
+                        <span
+                          aria-hidden="true"
+                          className={`absolute -left-7 top-6 h-4 w-4 rounded-full ring-4 sm:-left-9 ${style.dot}`}
+                        />
+
+                        <div className="pastel-surface rounded-[1.75rem] p-5 transition-transform duration-200 hover:-translate-y-0.5 sm:p-6">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${style.badge}`}
+                            >
+                              <KindIcon className="h-3 w-3" aria-hidden="true" />
+                              {item.kind}
+                            </span>
+
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-plum-muted">
+                              <Calendar className="h-3.5 w-3.5 text-lavender" aria-hidden="true" />
+                              {item.period ?? 'Dates to be confirmed'}
+                            </span>
+                          </div>
+
+                          <h3 className="mt-3 font-display text-lg font-bold text-plum sm:text-xl">
+                            {item.role}
+                          </h3>
+                          <p className="text-sm font-extrabold text-plum-soft">
+                            {item.organization}
+                          </p>
+                          <p className="mt-2 text-sm leading-relaxed text-plum-soft">
+                            {item.description}
+                          </p>
+                        </div>
+                      </Reveal>
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          </div>
+
+          {/* Right column: Pastel pink cratered moon with flag on clouds */}
+          <div className="relative mx-auto flex w-full max-w-[340px] justify-center sm:max-w-[390px] lg:col-span-5 lg:max-w-none">
+            <Reveal delay={0.14} className="w-full">
+              <div className="animate-float-gentle mx-auto flex justify-center">
+                <FlaggedMoon className="w-full max-w-[380px] drop-shadow-[0_18px_28px_rgba(56,44,67,0.12)]" />
+              </div>
+            </Reveal>
+          </div>
         </div>
-
-        <ol className="mt-10 border-t border-white/12">
-          {experience.map((item, index) => (
-            <li key={item.id}>
-              <Reveal distance={18}>
-                <article className="group grid gap-4 border-b border-white/10 py-7 sm:py-9 md:grid-cols-12 md:gap-6">
-                  <div className="flex items-baseline justify-between gap-4 md:col-span-2 md:block">
-                    <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-lime">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
-                    <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-dim md:mt-2 md:block">
-                      {item.kind}
-                    </span>
-                  </div>
-
-                  <div className="md:col-span-4">
-                    <h3 className="text-[clamp(1.6rem,2.9vw,2.7rem)] font-medium uppercase leading-[0.95] tracking-[-0.035em] text-chalk transition-colors duration-300 group-hover:text-lime">
-                      {item.organization}
-                    </h3>
-                    <p className="mt-2 font-mono text-[8.5px] uppercase tracking-[0.16em] text-smoke">
-                      {item.role}
-                    </p>
-                  </div>
-
-                  <p className="max-w-[48ch] text-[13px] leading-[1.65] text-smoke md:col-span-4 md:col-start-7">
-                    {item.description}
-                  </p>
-
-                  <div className="flex items-start justify-between gap-4 md:col-span-2 md:justify-end">
-                    <span className="font-mono text-[8px] uppercase tracking-[0.16em] text-dim">
-                      {item.period ?? (
-                        <span className="border-b border-dashed border-white/20 pb-0.5">
-                          Dates pending
-                        </span>
-                      )}
-                    </span>
-                    <StarMark className="mt-0.5 h-2.5 w-2.5 text-lime opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                  </div>
-                </article>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-
-        <p className="mt-5 font-mono text-[8px] uppercase tracking-[0.16em] text-dim">
-          Timeline dates are added as they are confirmed.
-        </p>
       </div>
     </section>
   )
