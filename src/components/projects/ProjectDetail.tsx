@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Calendar,
   ExternalLink,
+  Users,
   X,
 } from 'lucide-react'
 import { projects } from '../../data'
@@ -12,7 +13,7 @@ import { useReducedMotion } from '../../hooks/useMediaQuery'
 import { gsap } from '../../lib/gsap'
 import type { Project } from '../../types'
 import { GitHubIcon } from '../ui/SocialIcons'
-import { PastelPlanet } from '../ui/SpaceDecor'
+import { ProjectOrbitArtifact } from './ProjectOrbitArtifact'
 import { getPlanetTheme } from './planetThemes'
 
 interface ProjectDetailProps {
@@ -33,7 +34,6 @@ export function ProjectDetail({
   const reducedMotion = useReducedMotion()
 
   const theme = getPlanetTheme(project.id)
-  const Icon = theme.icon
 
   const index = projects.findIndex((item) => item.id === project.id)
   const previous = index > 0 ? projects[index - 1] : projects[projects.length - 1]
@@ -51,7 +51,8 @@ export function ProjectDetail({
     gsap
       .timeline({ onComplete: onClose })
       .to(panelRef.current, {
-        y: 12,
+        y: 10,
+        scale: 0.96,
         autoAlpha: 0,
         duration: 0.2,
         ease: 'power2.in',
@@ -59,7 +60,7 @@ export function ProjectDetail({
       .to(
         rootRef.current,
         { autoAlpha: 0, duration: 0.18, ease: 'power2.inOut' },
-        0.04,
+        0.03,
       )
   }, [onClose, reducedMotion])
 
@@ -73,6 +74,12 @@ export function ProjectDetail({
       if (event.key === 'Escape') {
         event.preventDefault()
         requestClose()
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        onNavigate(previous)
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        onNavigate(next)
       }
     }
 
@@ -82,7 +89,7 @@ export function ProjectDetail({
       window.removeEventListener('keydown', onKeyDown)
       previousFocus?.focus({ preventScroll: true })
     }
-  }, [requestClose])
+  }, [requestClose, onNavigate, previous, next])
 
   useLayoutEffect(() => {
     closingRef.current = false
@@ -95,9 +102,10 @@ export function ProjectDetail({
     media.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.fromTo(
         panel,
-        { y: 14, autoAlpha: 0 },
+        { y: 12, scale: 0.95, autoAlpha: 0 },
         {
           y: 0,
+          scale: 1,
           autoAlpha: 1,
           duration: 0.28,
           ease: 'power2.out',
@@ -123,13 +131,18 @@ export function ProjectDetail({
     >
       <div
         ref={panelRef}
-        className="detail-scroll relative max-h-[92vh] w-full max-w-[780px] overflow-y-auto rounded-3xl border border-plum/12 bg-cream shadow-xl"
+        className="detail-scroll relative max-h-[88vh] w-full max-w-[680px] overflow-y-auto rounded-[1.75rem] border border-plum/12 bg-cream-soft shadow-[0_24px_60px_-20px_rgba(56,44,67,0.34)]"
       >
         {/* Header bar */}
         <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-plum/8 bg-cream/95 px-5 py-4 backdrop-blur-md sm:px-8">
-          <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-plum-muted">
-            Planet {project.index} / {projects.length.toString().padStart(2, '0')}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-plum-muted">
+              Planet {project.index} / {projects.length.toString().padStart(2, '0')}
+            </span>
+            <span className="hidden rounded-full border border-plum/10 bg-cream-soft px-2 py-0.5 font-mono text-[10px] text-plum-muted sm:inline">
+              ← / → switch
+            </span>
+          </div>
 
           <button
             ref={closeRef}
@@ -143,30 +156,32 @@ export function ProjectDetail({
         </div>
 
         <div className="p-5 sm:p-8">
-          {/* Top summary with planet identity */}
+          {/* Top summary with bespoke project artifact preview */}
           <div className="flex flex-col items-center gap-6 border-b border-plum/10 pb-7 sm:flex-row sm:items-center">
-            <div className="relative grid h-28 w-28 shrink-0 place-items-center sm:h-32 sm:w-32">
-              <PastelPlanet
-                palette={theme.palette}
-                ring={theme.ring}
-                ringTilt={theme.ringTilt}
-                className="h-full w-full"
+            <div className="shrink-0">
+              <ProjectOrbitArtifact
+                projectId={project.id}
+                size="preview"
+                active
               />
-              <span className="pointer-events-none absolute grid h-11 w-11 place-items-center rounded-2xl bg-cream/90 text-plum">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
             </div>
 
             <div className="text-center sm:text-left">
-              <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                 <span
                   className={`rounded-full px-3 py-0.5 text-xs font-semibold text-plum ${theme.pillBg}`}
                 >
                   {project.category}
                 </span>
+                {project.teamProject && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-lavender-soft px-2.5 py-0.5 text-xs font-semibold text-plum">
+                    <Users className="h-3 w-3" aria-hidden="true" />
+                    Team Project
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1 text-xs font-medium text-plum-muted">
                   <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                  {project.year ?? 'Year to be confirmed'}
+                  {project.year}
                 </span>
               </div>
 
@@ -176,6 +191,9 @@ export function ProjectDetail({
               >
                 {project.name}
               </h2>
+              <p className="mt-1 text-sm font-medium text-plum-soft">
+                {project.subtitle}
+              </p>
             </div>
           </div>
 
@@ -188,6 +206,22 @@ export function ProjectDetail({
               <p className="mt-2.5 text-[15px] leading-[1.75] text-plum-soft">
                 {project.description}
               </p>
+
+              {project.contributions.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-plum-muted">
+                    My Contributions
+                  </h3>
+                  <ul className="mt-2.5 space-y-2 text-[14.5px] leading-[1.7] text-plum-soft">
+                    {project.contributions.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5">
+                        <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-lavender" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {project.note && (
                 <p className="mt-5 border-l-2 border-lavender pl-4 text-sm text-plum-muted">

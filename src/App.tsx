@@ -4,6 +4,7 @@ import { Header } from './components/layout/Header'
 import { MenuOverlay } from './components/layout/MenuOverlay'
 import { ProjectDetail } from './components/projects/ProjectDetail'
 import { ScrollProgress } from './components/ui/ScrollProgress'
+import { SectionTransition } from './components/ui/SectionTransition'
 import { projects } from './data'
 import { useAmbientSound } from './hooks/useAmbientSound'
 import { ScrollTrigger } from './lib/gsap'
@@ -126,10 +127,15 @@ export default function App() {
 
         <main>
           <Hero />
+          <SectionTransition from="#FFF9EF" to="#F1EAFC" variant="wave-left" />
           <About />
+          <SectionTransition from="#F1EAFC" to="#FDEBF1" variant="celestial-arc" />
           <Works onOpen={openProject} />
+          <SectionTransition from="#FDEBF1" to="#FFF0E3" variant="wave-right" />
           <Experience />
+          <SectionTransition from="#FFF0E3" to="#ECE4FA" variant="cloud-sweep" />
           <Skills />
+          <SectionTransition from="#ECE4FA" to="#3F2A5E" variant="celestial-arc" />
           <Contact />
         </main>
 

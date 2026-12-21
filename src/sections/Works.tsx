@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { ModeToggle } from '../components/projects/ModeToggle'
 import { OrbitGallery } from '../components/projects/OrbitGallery'
 import { ProjectList } from '../components/projects/ProjectList'
+import { InteractiveOwl } from '../components/ui/InteractiveOwl'
 import { Reveal } from '../components/ui/Reveal'
+import { StarMark } from '../components/ui/StarMark'
 import type { Project, ProjectViewMode } from '../types'
 
 interface WorksProps {
@@ -15,23 +17,46 @@ export function Works({ onOpen }: WorksProps) {
   return (
     <section
       id="works"
-      className="relative border-t border-plum/8 bg-cream-soft/55 py-20 sm:py-28"
+      className="bg-atmo-projects relative overflow-hidden py-14 sm:py-20"
     >
-      <div className="shell">
+      {/* Sweeping background orbital ring framing the blush pink Projects space */}
+      <svg
+        viewBox="0 0 1440 540"
+        fill="none"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-12 mx-auto w-full max-w-[1440px] opacity-60"
+      >
+        <ellipse
+          cx="720"
+          cy="270"
+          rx="660"
+          ry="190"
+          transform="rotate(-7 720 270)"
+          stroke="#C8B6F0"
+          strokeWidth="1.75"
+          strokeDasharray="6 9"
+        />
+      </svg>
+      <StarMark className="animate-star-pulse pointer-events-none absolute left-[6%] top-20 h-4 w-4 text-butter" />
+      <StarMark className="animate-star-pulse-alt pointer-events-none absolute right-[7%] bottom-20 h-3.5 w-3.5 text-lavender" />
+
+      <div className="shell relative z-10">
         <Reveal>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex items-end gap-5">
-              {/* Grounded cosmic owl holding ringed planet */}
-              <div className="hidden flex-col items-center sm:flex">
-                <img
+              {/* Interactive grounded cosmic owl holding ringed planet */}
+              <div className="hidden sm:block">
+                <InteractiveOwl
                   src="/illustrations/owl-projects.png"
                   alt="owlleeve cosmic owl mascot holding a ringed purple planet"
-                  className="h-20 w-auto object-contain select-none lg:h-24"
-                  loading="lazy"
-                />
-                <div
-                  aria-hidden="true"
-                  className="owl-ground-shadow -mt-1.5 h-2.5 w-16 rounded-full"
+                  messages={[
+                    'Click any planet to inspect!',
+                    'Try switching Orbit & List ✦',
+                  ]}
+                  idle="still"
+                  bubblePosition="top-left"
+                  imgClassName="h-20 w-auto object-contain select-none lg:h-24"
+                  shadowClassName="owl-ground-shadow -mt-1.5 h-2.5 w-16 rounded-full"
                 />
               </div>
 
@@ -49,24 +74,24 @@ export function Works({ onOpen }: WorksProps) {
             </div>
 
             <div className="flex items-end justify-between gap-4 sm:justify-end">
-              <div className="flex flex-col items-center sm:hidden">
-                <img
+              <div className="sm:hidden">
+                <InteractiveOwl
                   src="/illustrations/owl-projects.png"
                   alt="owlleeve cosmic owl mascot holding a ringed purple planet"
-                  className="h-16 w-auto object-contain select-none"
-                  loading="lazy"
-                />
-                <div
-                  aria-hidden="true"
-                  className="owl-ground-shadow -mt-1 h-2 w-12 rounded-full"
+                  messages={['Swipe planets below ✦']}
+                  idle="still"
+                  bubblePosition="top-left"
+                  imgClassName="h-16 w-auto object-contain select-none"
+                  shadowClassName="owl-ground-shadow -mt-1 h-2 w-12 rounded-full"
                 />
               </div>
+
               <ModeToggle mode={mode} onChange={setMode} />
             </div>
           </div>
         </Reveal>
 
-        <div className="mt-10">
+        <div key={mode} className="owl-bubble-in relative mt-8">
           {mode === 'spiral' ? (
             <OrbitGallery
               onOpen={onOpen}

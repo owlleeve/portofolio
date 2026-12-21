@@ -1,46 +1,25 @@
 import type { Project } from '../types'
 
 /**
- * Project content.
- *
- * Only verified information is included. Entries without a confirmed stack or
- * repository render explicit placeholders instead of invented details.
- * Update tags, links, and notes here as the case studies are documented.
+ * Verified project entries aligned with Olivia_Oktaviani_CV-1.pdf.
+ * All four are collaborative team projects with Olivia's specific contributions listed accurately.
  */
 export const projects: Project[] = [
   {
-    id: 'pavana',
-    index: '01',
-    name: 'Pavana',
-    category: 'Sustainability · Civic Tech',
-    year: '2026',
-    description:
-      'Wildfire-smoke and air-quality awareness for Indonesia — turning satellite hotspots, wind, and PM2.5 forecasts into a location-specific answer about the air around you.',
-    tags: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Fastify'],
-    links: [
-      {
-        label: 'Repository',
-        href: 'https://github.com/myudak/pavana',
-        kind: 'repository',
-      },
-      {
-        label: 'Live demo',
-        href: 'https://app.pavana.myudak.com',
-        kind: 'demo',
-      },
-    ],
-    artwork: 'drift',
-    featured: true,
-  },
-  {
     id: 'tandaiu',
-    index: '02',
+    index: '01',
     name: 'TandaIU',
+    subtitle: 'Practical Attendance Management Application',
     category: 'Mobile Application',
     year: '2026',
+    teamProject: true,
     description:
-      'A practicum attendance application for assistants and students, covering live sessions, attendance records, permit requests, and post-session reviews.',
-    tags: ['React Native', 'Expo', 'TypeScript', 'Firebase', 'Expo Router'],
+      'A team-built practical attendance management mobile application for assistants and students, supporting structured session workflows and reliable check-in validation.',
+    contributions: [
+      'Implemented local attendance state management for assistant and student practical-session workflows.',
+      'Developed validation logic for session management and check-in processes, including handling invalid transitions and duplicate attendance.',
+    ],
+    tags: ['React Native', 'Expo', 'TypeScript', 'Firebase'],
     links: [
       {
         label: 'Repository',
@@ -52,66 +31,65 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    id: 'hawk-eye',
-    index: '03',
-    name: 'HAWK-EYE',
-    category: 'OSINT · Evidence Graph',
-    year: null,
+    id: 'ruvana',
+    index: '02',
+    name: 'Ruvana',
+    subtitle: 'Campus Facility Reservation & Damage Reporting System',
+    category: 'Full-Stack Web Platform',
+    year: '2026',
+    teamProject: true,
     description:
-      'An OSINT and evidence-graph project exploring how open-source findings can be connected into a traceable structure.',
-    tags: [],
-    links: [],
-    artwork: 'graph',
-    featured: true,
-    note: 'Repository and case study to be added.',
-  },
-  {
-    id: 'publishing-management',
-    index: '04',
-    name: 'Publishing Management',
-    category: 'Publishing System',
-    year: null,
-    description: 'A system development project for publishing management.',
-    tags: [],
-    links: [],
-    artwork: 'press',
-    note: 'Case study details to be added.',
-  },
-  {
-    id: 'skp-dpupk',
-    index: '05',
-    name: 'SKP-DPUPK',
-    category: 'Institutional System',
-    year: null,
-    description:
-      'A collaborative system development project connected to DPUPK UNDIP.',
-    tags: [],
+      'A collaborative campus facility management platform combining room and facility reservations with structured damage reporting and tracking.',
+    contributions: [
+      'Contributed to the development of a campus facility management platform combining facility reservations and damage reporting.',
+      'Worked on the damage reporting module, implementing report submission, status tracking, and workflow testing.',
+    ],
+    tags: [
+      'Next.js',
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+      'Prisma',
+      'PostgreSQL',
+      'Docker',
+    ],
     links: [],
     artwork: 'grid',
-    note: 'Case study details to be added.',
+    featured: true,
   },
   {
-    id: 'board-game',
-    index: '06',
-    name: 'Board-Game',
-    category: 'Collaborative Project',
-    year: null,
-    description: 'A collaborative project built around a board game.',
-    tags: [],
+    id: 'furiosa-racing',
+    index: '03',
+    name: 'FuriosaRacing',
+    subtitle: '3D Car Racing Game',
+    category: '3D Computer Graphics',
+    year: '2026',
+    teamProject: true,
+    description:
+      'A team-developed interactive 3D car racing game built from the ground up with OpenGL and FreeGLUT.',
+    contributions: [
+      'Developed interactive 3D racing gameplay featuring vehicle controls, day and night modes, first-person and third-person camera views, checkpoints, and lap time tracking.',
+    ],
+    tags: ['C++', 'OpenGL', 'FreeGLUT'],
     links: [],
     artwork: 'board',
-    note: 'Case study details to be added.',
+    featured: true,
   },
   {
-    id: 'zero-waste',
-    index: '07',
-    name: 'Zero-Waste',
-    category: 'Sustainability',
-    year: null,
-    description: 'A project focused on waste reduction and sustainability.',
-    tags: [],
+    id: 'bpi-2017-analyzer',
+    index: '04',
+    name: 'BPI Challenge 2017 Analyzer',
+    subtitle: 'Process Mining Project',
+    category: 'Data & Process Mining',
+    year: '2026',
+    teamProject: true,
+    description:
+      'A collaborative process mining project analyzing real-world business event logs from the BPI Challenge 2017 dataset.',
+    contributions: [
+      'Processed and analyzed BPI Challenge 2017 event logs using PM4Py to examine business process behavior through process mining techniques.',
+    ],
+    tags: ['Python', 'PM4Py', 'BPI Challenge 2017 Event Log'],
     links: [],
-    artwork: 'cycle',
-    note: 'Case study details to be added.',
+    artwork: 'graph',
   },
 ]

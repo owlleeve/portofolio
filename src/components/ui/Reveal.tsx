@@ -1,5 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
-import { gsap } from '../../lib/gsap'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 interface RevealProps {
   children: ReactNode
@@ -8,45 +7,63 @@ interface RevealProps {
   y?: number
 }
 
+/**
+ * Reliable IntersectionObserver-based reveal that never leaves content stuck invisible
+ * after dynamic layout height changes (such as switching project views).
+ */
 export function Reveal({
   children,
   className = '',
   delay = 0,
-  y = 24,
+  y = 14,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
 
-  useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
 
-    const media = gsap.matchMedia()
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      setVisible(true)
+      return
+    }
 
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(
-        element,
-        { y: Math.min(y, 16), autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.65,
-          delay,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity,visibility',
-          scrollTrigger: {
-            trigger: element,
-            start: 'top 92%',
-            once: true,
-          },
-        },
-      )
-    })
+    // Immediately reveal if already in or above viewport
+    const rect = el.getBoundingClientRect()
+    if (rect.top < window.innerHeight + 60) {
+      setVisible(true)
+      return
+    }
 
-    return () => media.revert()
-  }, [delay, y])
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '80px 0px 80px 0px', threshold: 0.01 },
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   return (
-    <div ref={ref} className={className}>
+    <div
+      ref={ref}
+      style={{
+        transitionDelay: visible ? `${Math.round(delay * 1000)}ms` : '0ms',
+        transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${Math.min(y, 14)}px, 0)`,
+      }}
+      className={`transition-[opacity,transform] duration-500 ease-out ${
+        visible ? 'opacity-100' : 'opacity-0'
+      } ${className}`}
+    >
       {children}
     </div>
   )

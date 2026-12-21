@@ -16,12 +16,38 @@ export function Header({
   onOpenMenu,
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false)
+  const [activeId, setActiveId] = useState<string>('')
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  // ScrollSpy to highlight current section in observatory nav
+  useEffect(() => {
+    const sectionIds = site.nav.map((item) => item.id)
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null)
+
+    if (elements.length === 0) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible[0]?.target.id) {
+          setActiveId(visible[0].target.id)
+        }
+      },
+      { rootMargin: '-32% 0px -48% 0px', threshold: [0.1, 0.35, 0.6] },
+    )
+
+    elements.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
   }, [])
 
   const desktopLinks = site.nav.filter((item) => item.id !== 'contact')
@@ -35,16 +61,16 @@ export function Header({
       }`}
     >
       <div className="shell flex items-center justify-between gap-4">
-        {/* Editorial observatory brand lockup */}
         <a
           href="#top"
           onClick={(event) => {
             event.preventDefault()
+            setActiveId('')
             scrollToTop()
           }}
           className="group inline-flex items-center gap-2.5"
         >
-          <OwlLogo className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
+          <OwlLogo className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
           <span className="flex flex-col leading-none">
             <span className="font-display text-[1.25rem] font-semibold tracking-[-0.02em] text-plum">
               owlleeve
@@ -55,30 +81,48 @@ export function Header({
           </span>
         </a>
 
-        {/* Numbered editorial navigation */}
+        {/* Numbered editorial navigation with active chapter indicator */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-7 md:flex"
+          className="hidden items-center gap-6 md:flex"
         >
-          {desktopLinks.map((item, idx) => (
-            <a
-              key={item.id}
-              href={item.href}
-              onClick={(event) => {
-                event.preventDefault()
-                scrollToSection(item.id)
-              }}
-              className="group inline-flex items-baseline gap-1.5 text-[14px] font-medium text-plum-soft transition-colors hover:text-plum"
-            >
-              <span className="font-mono text-[10px] text-plum-muted transition-colors group-hover:text-violet">
-                0{idx + 1}
-              </span>
-              <span>{item.label}</span>
-            </a>
-          ))}
+          {desktopLinks.map((item, idx) => {
+            const isActive = activeId === item.id
+
+            return (
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={(event) => {
+                  event.preventDefault()
+                  scrollToSection(item.id)
+                }}
+                aria-current={isActive ? 'location' : undefined}
+                className={`group relative inline-flex items-baseline gap-1.5 py-1 text-[14px] font-medium transition-colors ${
+                  isActive ? 'text-plum' : 'text-plum-soft hover:text-plum'
+                }`}
+              >
+                <span
+                  className={`font-mono text-[10px] transition-colors ${
+                    isActive
+                      ? 'text-violet'
+                      : 'text-plum-muted group-hover:text-violet'
+                  }`}
+                >
+                  0{idx + 1}
+                </span>
+                <span>{item.label}</span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 -bottom-0.5 h-[2px] origin-left rounded-full bg-gradient-to-r from-lavender to-pink transition-transform duration-300 ${
+                    isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                  }`}
+                />
+              </a>
+            )
+          })}
         </nav>
 
-        {/* Right actions */}
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -86,7 +130,7 @@ export function Header({
             aria-label={soundEnabled ? 'Mute ambient sound' : 'Play ambient sound'}
             aria-pressed={soundEnabled}
             title={soundEnabled ? 'Ambient sound: On' : 'Ambient sound: Off'}
-            className={`grid h-9 w-9 place-items-center rounded-full border transition-colors ${
+            className={`grid h-9 w-9 place-items-center rounded-full border transition-all duration-200 hover:scale-105 ${
               soundEnabled
                 ? 'border-lavender bg-lavender-soft text-plum'
                 : 'border-plum/12 bg-cream-soft text-plum-soft hover:border-lavender hover:text-plum'

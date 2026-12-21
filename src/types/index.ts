@@ -1,10 +1,10 @@
 export type ArtworkVariant =
-  | 'drift'
   | 'signal'
-  | 'graph'
-  | 'press'
   | 'grid'
   | 'board'
+  | 'graph'
+  | 'drift'
+  | 'press'
   | 'cycle'
 
 export type ProjectViewMode = 'spiral' | 'list'
@@ -19,9 +19,12 @@ export interface Project {
   id: string
   index: string
   name: string
+  subtitle: string
   category: string
-  year: string | null
+  year: string
+  teamProject: boolean
   description: string
+  contributions: string[]
   tags: string[]
   links: ProjectLink[]
   artwork: ArtworkVariant
@@ -29,13 +32,37 @@ export interface Project {
   note?: string
 }
 
-export interface ExperienceItem {
+export interface InternshipProject {
   id: string
-  organization: string
+  name: string
+  summary: string
+}
+
+export interface InternshipExperience {
+  id: string
   role: string
-  description: string
-  period: string | null
-  kind: 'Professional' | 'Academic' | 'Collaborative'
+  organization: string
+  period: string
+  highlights: string[]
+  selectedProjects: InternshipProject[]
+}
+
+export interface CompetitionItem {
+  id: string
+  event: string
+  project: string
+  year: string
+  roleBadge?: string
+  contributions: string[]
+  links?: ProjectLink[]
+}
+
+export interface OrganizationItem {
+  id: string
+  role: string
+  organization: string
+  period: string
+  summary: string
 }
 
 export interface SkillGroup {
@@ -43,6 +70,17 @@ export interface SkillGroup {
   title: string
   note: string
   skills: string[]
+}
+
+export interface CertificationItem {
+  id: string
+  title: string
+  issuer: string
+}
+
+export interface LanguageItem {
+  name: string
+  level: string
 }
 
 export interface NavItem {
@@ -61,6 +99,8 @@ export interface SiteConfig {
   role: string
   location: string
   university: string
+  degree: string
+  educationPeriod: string
   availability: string
   heroDescription: string
   about: string
