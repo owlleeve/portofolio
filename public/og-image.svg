@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#070707"/>
+  <g stroke="#f1f1ec" stroke-opacity="0.05">
+    <path d="M0 90H1200M0 180H1200M0 270H1200M0 360H1200M0 450H1200M0 540H1200M120 0V630M240 0V630M360 0V630M480 0V630M600 0V630M720 0V630M840 0V630M960 0V630M1080 0V630"/>
+  </g>
+  <circle cx="930" cy="300" r="290" fill="#c4f36a" opacity="0.05"/>
+  <circle cx="930" cy="300" r="210" fill="none" stroke="#c4f36a" stroke-opacity="0.18"/>
+  <circle cx="930" cy="300" r="150" fill="none" stroke="#f1f1ec" stroke-opacity="0.1" stroke-dasharray="2 8"/>
+  <circle cx="930" cy="300" r="46" fill="#c4f36a"/>
+  <path d="M930 268c2.6 24 20.1 41.5 44.2 43.4-24.1 1.9-41.6 19.4-44.2 43.4-2.6-24-20.1-41.5-44.2-43.4 24.1-1.9 41.6-19.4 44.2-43.4Z" fill="#070707"/>
+  <rect x="38" y="38" width="1124" height="554" fill="none" stroke="#f1f1ec" stroke-opacity="0.12"/>
+
+  <text x="80" y="122" font-family="monospace" font-size="13" letter-spacing="4.5" fill="#c4f36a">PORTFOLIO / 2026</text>
+  <text x="80" y="290" font-family="Helvetica, Arial, sans-serif" font-size="112" font-weight="500" letter-spacing="-6" fill="#f1f1ec">OLIVIA</text>
+  <text x="80" y="396" font-family="Helvetica, Arial, sans-serif" font-size="112" font-weight="500" letter-spacing="-6" fill="none" stroke="#f1f1ec" stroke-opacity="0.65">OKTAVIANI</text>
+  <line x1="80" y1="468" x2="620" y2="468" stroke="#f1f1ec" stroke-opacity="0.15"/>
+  <text x="80" y="512" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="#f1f1ec" fill-opacity="0.72">Informatics Student &amp; Software Developer</text>
+  <text x="80" y="552" font-family="monospace" font-size="12" letter-spacing="3" fill="#f1f1ec" fill-opacity="0.42">SEMARANG, INDONESIA — UNIVERSITAS DIPONEGORO</text>
+  <text x="1120" y="552" font-family="monospace" font-size="12" letter-spacing="3" fill="#c4f36a" fill-opacity="0.8" text-anchor="end">OPEN TO OPPORTUNITIES</text>
+</svg>
