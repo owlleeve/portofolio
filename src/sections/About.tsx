@@ -1,162 +1,134 @@
-import { GraduationCap, MapPin, Sparkles } from 'lucide-react'
 import { site } from '../data'
 import { Reveal } from '../components/ui/Reveal'
-import { PastelPlanet } from '../components/ui/SpaceDecor'
-import { StarMark } from '../components/ui/StarMark'
 
-const FOCUS_STYLES = [
-  'bg-lavender-soft/80 border-lavender/50',
-  'bg-pink-soft/80 border-pink/50',
-  'bg-mint-soft/80 border-mint/60',
+const FOCUS_ACCENTS = [
+  'border-t-lavender',
+  'border-t-pink',
+  'border-t-mint',
 ]
 
 export function About() {
   return (
     <section
       id="about"
-      className="relative overflow-hidden bg-cream py-16 sm:py-24 lg:py-28"
+      className="relative border-t border-plum/8 bg-cream py-20 sm:py-28"
     >
-      {/* Soft pastel backdrop glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 top-1/4 h-80 w-80 rounded-full bg-lavender/30 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 bottom-12 h-72 w-72 rounded-full bg-peach/25 blur-3xl"
-      />
+      <div className="shell">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+          {/* Left column: Grounded storybook illustration frame (reversing Hero rhythm) */}
+          <div className="order-2 lg:order-1 lg:col-span-5">
+            <Reveal delay={0.08}>
+              <div className="relative overflow-hidden rounded-[2rem] border border-plum/10 bg-gradient-to-b from-lavender-soft/65 via-pink-soft/35 to-cream-soft p-6 pb-5 sm:p-8 sm:pb-6">
+                {/* Subtle orbital arc integrating both owls */}
+                <svg
+                  viewBox="0 0 400 280"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full opacity-70"
+                >
+                  <ellipse
+                    cx="200"
+                    cy="165"
+                    rx="168"
+                    ry="62"
+                    transform="rotate(-9 200 165)"
+                    stroke="#C8B6F0"
+                    strokeWidth="1.25"
+                    strokeDasharray="4 6"
+                  />
+                </svg>
 
-      <div className="shell relative z-10">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Editorial story column */}
-          <div className="lg:col-span-7">
-            <Reveal>
-              <div className="inline-flex items-center gap-2 rounded-full bg-pink-soft px-3.5 py-1 text-xs font-bold text-plum">
-                <StarMark className="h-3 w-3 text-pink" />
-                <span>About Me</span>
-              </div>
+                {/* Duo cosmic owls grounded together on a shared horizon */}
+                <div className="relative z-10 flex items-end justify-center pt-4">
+                  <div className="relative z-10 flex w-[58%] flex-col items-center">
+                    <img
+                      src="/illustrations/owl-about-curious.png"
+                      alt="owlleeve cosmic owl mascot curiously holding a magnifying glass"
+                      className="h-auto w-full max-w-[205px] object-contain select-none"
+                      loading="lazy"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="owl-ground-shadow -mt-2 h-4 w-[72%] rounded-full"
+                    />
+                  </div>
 
-              <h2 className="mt-3 font-display text-[clamp(2.25rem,5vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.025em] text-plum">
-                A little story about me!
-              </h2>
-
-              <p className="mt-5 max-w-[56ch] text-base leading-[1.75] text-plum-soft sm:text-[17px]">
-                {site.about}
-              </p>
-
-              <p className="mt-4 max-w-[50ch] font-display text-lg font-medium text-plum sm:text-xl">
-                “{site.aboutStatement}”
-              </p>
-            </Reveal>
-
-            {/* Quick editorial info pills matching reference */}
-            <Reveal delay={0.1}>
-              <div className="mt-7 grid gap-3 sm:grid-cols-3">
-                <div className="pastel-surface flex items-center gap-3.5 rounded-3xl px-4 py-3.5">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-butter-soft text-plum">
-                    <GraduationCap className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-display text-sm font-bold text-plum">UNDIP</p>
-                    <p className="truncate text-xs font-semibold text-plum-muted">
-                      Informatics
-                    </p>
+                  <div className="relative z-20 -ml-6 flex w-[46%] flex-col items-center">
+                    <img
+                      src="/illustrations/owl-about-friendly.png"
+                      alt="Friendly owlleeve cosmic owl mascot wearing a pink scarf"
+                      className="h-auto w-full max-w-[165px] object-contain select-none"
+                      loading="lazy"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="owl-ground-shadow -mt-2 h-4 w-[72%] rounded-full"
+                    />
                   </div>
                 </div>
 
-                <div className="pastel-surface flex items-center gap-3.5 rounded-3xl px-4 py-3.5">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-pink-soft text-plum">
-                    <MapPin className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-display text-sm font-bold text-plum">
-                      Located in
-                    </p>
-                    <p className="truncate text-xs font-semibold text-plum-muted">
-                      Semarang, ID
-                    </p>
+                {/* Editorial field-note metadata strip */}
+                <div className="relative z-10 mt-6 grid grid-cols-2 gap-3 border-t border-plum/10 pt-4 text-xs">
+                  <div>
+                    <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-plum-muted">
+                      University
+                    </span>
+                    <span className="mt-0.5 block font-semibold text-plum">
+                      {site.university}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-plum-muted">
+                      Based in
+                    </span>
+                    <span className="mt-0.5 block font-semibold text-plum">
+                      {site.location}
+                    </span>
                   </div>
                 </div>
-
-                <div className="pastel-surface flex items-center gap-3.5 rounded-3xl px-4 py-3.5">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-mint-soft text-plum">
-                    <Sparkles className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-display text-sm font-bold text-plum">
-                      Availability
-                    </p>
-                    <p className="truncate text-xs font-semibold text-plum-muted">
-                      {site.availability}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-
-            {/* Focus areas - asymmetrical colorful cards */}
-            <Reveal delay={0.16}>
-              <div className="mt-6 grid gap-3.5 sm:grid-cols-3">
-                {site.focus.map((item, idx) => (
-                  <div
-                    key={item.title}
-                    className={`rounded-3xl border p-4 transition-transform duration-200 hover:-translate-y-1 ${FOCUS_STYLES[idx % FOCUS_STYLES.length]}`}
-                  >
-                    <h3 className="font-display text-[15px] font-semibold leading-snug text-plum">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed font-medium text-plum-soft">
-                      {item.description}
-                    </p>
-                  </div>
-                ))}
               </div>
             </Reveal>
           </div>
 
-          {/* Right column: Floating Astronaut Olivia */}
-          <div className="relative mx-auto w-full max-w-[360px] sm:max-w-[420px] lg:col-span-5 lg:max-w-none">
-            <Reveal delay={0.12}>
-              <div className="relative">
-                {/* Soft pastel orbital swoosh */}
-                <svg
-                  viewBox="0 0 420 420"
-                  fill="none"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)]"
-                >
-                  <ellipse
-                    cx="210"
-                    cy="215"
-                    rx="185"
-                    ry="95"
-                    transform="rotate(-24 210 215)"
-                    stroke="#C8B6F0"
-                    strokeWidth="2.5"
-                    strokeDasharray="6 8"
-                    opacity="0.7"
-                  />
-                </svg>
+          {/* Right column: Personal storytelling */}
+          <div className="order-1 lg:order-2 lg:col-span-7">
+            <Reveal>
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-plum-muted">
+                01 / About
+              </span>
 
-                <div className="animate-float-delayed pointer-events-none absolute left-2 top-4 z-20">
-                  <PastelPlanet palette="mint" ring ringTilt={-22} className="h-12 w-12 sm:h-14 sm:w-14" />
-                </div>
+              <h2 className="mt-2 font-display text-[clamp(2.15rem,4.5vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-plum">
+                A curious builder who cares about how software feels.
+              </h2>
 
-                <div className="animate-float-slow pointer-events-none absolute bottom-8 right-2 z-20">
-                  <PastelPlanet palette="pink" className="h-11 w-11 sm:h-14 sm:w-14" />
-                </div>
+              <p className="mt-5 max-w-[58ch] text-[15.5px] leading-[1.82] text-plum-soft">
+                {site.about}
+              </p>
 
-                <StarMark className="animate-twinkle pointer-events-none absolute right-10 top-6 z-20 h-5 w-5 text-butter" />
-                <StarMark className="animate-twinkle-delayed pointer-events-none absolute bottom-12 left-8 z-20 h-4 w-4 text-lavender" />
+              <blockquote className="mt-6 border-l-2 border-pink pl-4 font-display text-lg font-medium text-plum sm:text-xl">
+                “{site.aboutStatement}”
+              </blockquote>
+            </Reveal>
 
-                <div className="animate-float-slow relative z-10 aspect-square w-full">
-                  <img
-                    src="/illustrations/about-astronaut.jpg"
-                    alt="Illustration of Olivia as a cheerful astronaut floating in pastel outer space"
-                    className="illustration-blend h-full w-full object-contain select-none"
-                    loading="lazy"
-                  />
-                </div>
+            {/* 3 open editorial focus pillars */}
+            <Reveal delay={0.1}>
+              <div className="mt-9 grid gap-6 sm:grid-cols-3">
+                {site.focus.map((item, idx) => (
+                  <div
+                    key={item.title}
+                    className={`border-t-2 pt-3.5 ${FOCUS_ACCENTS[idx % FOCUS_ACCENTS.length]}`}
+                  >
+                    <span className="font-mono text-[11px] font-semibold text-plum-muted">
+                      0{idx + 1}
+                    </span>
+                    <h3 className="mt-1 font-display text-[15px] font-semibold leading-snug text-plum">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-plum-soft">
+                      {item.description}
+                    </p>
+                  </div>
+                ))}
               </div>
             </Reveal>
           </div>

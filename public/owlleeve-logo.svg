@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <radialGradient id="owl-head" cx="38%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#E4D8FA"/>
+      <stop offset="55%" stop-color="#C8B6F0"/>
+      <stop offset="100%" stop-color="#9C87CE"/>
+    </radialGradient>
+    <radialGradient id="owl-face" cx="44%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#FFFDF9"/>
+      <stop offset="70%" stop-color="#FFF5E6"/>
+      <stop offset="100%" stop-color="#F2E2CE"/>
+    </radialGradient>
+    <linearGradient id="owl-band" x1="22" y1="22" x2="106" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6A5373"/>
+      <stop offset="50%" stop-color="#9D85A8"/>
+      <stop offset="100%" stop-color="#4F3D59"/>
+    </linearGradient>
+    <radialGradient id="owl-cup" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#F9C5D5"/>
+      <stop offset="60%" stop-color="#E688A9"/>
+      <stop offset="100%" stop-color="#B8557A"/>
+    </radialGradient>
+    <linearGradient id="owl-scarf" x1="26" y1="90" x2="102" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C95985"/>
+      <stop offset="55%" stop-color="#B04972"/>
+      <stop offset="100%" stop-color="#8A3357"/>
+    </linearGradient>
+    <radialGradient id="owl-star" cx="35%" cy="28%" r="75%">
+      <stop offset="0%" stop-color="#FFF0B8"/>
+      <stop offset="60%" stop-color="#FFE084"/>
+      <stop offset="100%" stop-color="#EBB451"/>
+    </radialGradient>
+  </defs>
+
+  <path d="M 24 62 C 24 27, 42 15, 64 15 C 86 15, 104 27, 104 62" stroke="url(#owl-band)" stroke-width="8.5" stroke-linecap="round"/>
+  <path d="M 33 34 C 28 22, 31 15, 41 21 C 47 25, 54 27, 64 27 C 74 27, 81 25, 87 21 C 97 15, 100 22, 95 34 C 101 44, 103 56, 101 69 C 99 88, 84 102, 64 102 C 44 102, 29 88, 27 69 C 25 56, 27 44, 33 34 Z" fill="url(#owl-head)"/>
+  <path d="M 64 49 C 56 38, 36 40, 34 58 C 33 72, 44 85, 64 87 C 84 85, 95 72, 94 58 C 92 40, 72 38, 64 49 Z" fill="url(#owl-face)"/>
+  <rect x="13" y="47" width="16" height="32" rx="8" fill="#523E5C"/>
+  <rect x="11" y="50" width="13" height="26" rx="6.5" fill="url(#owl-cup)"/>
+  <circle cx="17.5" cy="63" r="3" fill="#FFF9EF" fill-opacity="0.9"/>
+  <rect x="99" y="47" width="16" height="32" rx="8" fill="#523E5C"/>
+  <rect x="104" y="50" width="13" height="26" rx="6.5" fill="url(#owl-cup)"/>
+  <circle cx="110.5" cy="63" r="3" fill="#FFF9EF" fill-opacity="0.9"/>
+  <path d="M 84 16 L 87 22 L 93.5 22.8 L 88.8 27.2 L 90 33.6 L 84 30.5 L 78 33.6 L 79.2 27.2 L 74.5 22.8 L 81 22 Z" fill="url(#owl-star)"/>
+  <ellipse cx="40" cy="70" rx="5.2" ry="3" fill="#F5B8C8" fill-opacity="0.6"/>
+  <ellipse cx="88" cy="70" rx="5.2" ry="3" fill="#F5B8C8" fill-opacity="0.6"/>
+  <circle cx="49" cy="61" r="8" fill="#382C43"/>
+  <circle cx="79" cy="61" r="8" fill="#382C43"/>
+  <circle cx="46.5" cy="58" r="2.6" fill="#FFFDF9"/>
+  <circle cx="76.5" cy="58" r="2.6" fill="#FFFDF9"/>
+  <path d="M 64 64 C 67.5 64, 69.5 66.8, 68 70.2 L 65.4 74.6 C 64.7 75.7, 63.3 75.7, 62.6 74.6 L 60 70.2 C 58.5 66.8, 60.5 64, 64 64 Z" fill="url(#owl-star)"/>
+  <path d="M 31 85 C 44 93, 84 93, 97 85 C 100 92, 97 101, 90 104 C 75 110, 53 110, 38 104 C 31 101, 28 92, 31 85 Z" fill="url(#owl-scarf)"/>
+  <path d="M 79 90 L 81.2 94.3 L 86 94.9 L 82.5 98.2 L 83.4 102.9 L 79 100.6 L 74.6 102.9 L 75.5 98.2 L 72 94.9 L 76.8 94.3 Z" fill="url(#owl-star)"/>
+</svg>

@@ -25,17 +25,17 @@ export function Reveal({
     media.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.fromTo(
         element,
-        { y, autoAlpha: 0 },
+        { y: Math.min(y, 16), autoAlpha: 0 },
         {
           y: 0,
           autoAlpha: 1,
-          duration: 0.8,
+          duration: 0.65,
           delay,
-          ease: 'power3.out',
+          ease: 'power2.out',
           clearProps: 'transform,opacity,visibility',
           scrollTrigger: {
             trigger: element,
-            start: 'top 90%',
+            start: 'top 92%',
             once: true,
           },
         },

@@ -1,28 +1,22 @@
-import { Briefcase, Calendar, GraduationCap, Users } from 'lucide-react'
 import { experience } from '../data'
 import { Reveal } from '../components/ui/Reveal'
-import { FlaggedMoon } from '../components/ui/SpaceDecor'
-import { StarMark } from '../components/ui/StarMark'
 import type { ExperienceItem } from '../types'
 
 const KIND_STYLES: Record<
   ExperienceItem['kind'],
-  { dot: string; badge: string; icon: typeof Briefcase }
+  { dot: string; label: string }
 > = {
   Professional: {
     dot: 'bg-plum ring-pink/60',
-    badge: 'bg-pink-soft text-plum',
-    icon: Briefcase,
+    label: 'bg-pink-soft text-plum',
   },
   Collaborative: {
     dot: 'bg-lavender ring-lavender-soft',
-    badge: 'bg-lavender-soft text-plum',
-    icon: Users,
+    label: 'bg-lavender-soft text-plum',
   },
   Academic: {
     dot: 'bg-mint ring-mint-soft',
-    badge: 'bg-mint-soft text-plum',
-    icon: GraduationCap,
+    label: 'bg-mint-soft text-plum',
   },
 }
 
@@ -30,82 +24,62 @@ export function Experience() {
   return (
     <section
       id="experience"
-      className="relative overflow-hidden bg-cream py-16 sm:py-24 lg:py-28"
+      className="relative border-t border-plum/8 bg-cream py-20 sm:py-28"
     >
-      {/* Subtle pastel aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 bottom-8 h-80 w-80 rounded-full bg-pink/30 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-12 h-72 w-72 rounded-full bg-butter/30 blur-3xl"
-      />
-
-      <div className="shell relative z-10">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left column: Visual timeline */}
+      <div className="shell">
+        <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-14">
+          {/* Left column: Open editorial chronological log */}
           <div className="lg:col-span-7">
             <Reveal>
-              <div className="inline-flex items-center gap-2 rounded-full bg-peach-soft px-3.5 py-1 text-xs font-bold text-plum">
-                <StarMark className="h-3 w-3 text-peach" />
-                <span>Journey</span>
-              </div>
-
-              <h2 className="mt-3 font-display text-[clamp(2.25rem,5vw,3.4rem)] font-bold leading-[1.06] tracking-[-0.025em] text-plum">
-                Experience
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-plum-muted">
+                03 / Experience
+              </span>
+              <h2 className="mt-1.5 font-display text-[clamp(2.15rem,4.5vw,3.15rem)] font-semibold leading-[1.08] tracking-[-0.02em] text-plum">
+                Learning &amp; Growth Log
               </h2>
-              <p className="mt-2 text-base font-medium text-plum-soft sm:text-[17px]">
-                My learning journey across internships, campus, and collaborative teams.
+              <p className="mt-2 text-base font-medium text-plum-soft">
+                Internships, collaborative builds, and academic milestones along the way.
               </p>
             </Reveal>
 
-            <div className="relative mt-9 pl-7 sm:pl-9">
-              {/* Vertical pastel timeline spine */}
+            <div className="relative mt-10 pl-7 sm:pl-9">
               <div
                 aria-hidden="true"
-                className="absolute bottom-4 left-[11px] top-3 w-[3px] rounded-full bg-gradient-to-b from-plum via-lavender to-pink/60 sm:left-[13px]"
+                className="absolute bottom-3 left-[6px] top-2.5 w-px bg-plum/18 sm:left-[7px]"
               />
 
-              <ol className="flex flex-col gap-5">
+              <ol className="flex flex-col gap-8">
                 {experience.map((item, idx) => {
                   const style = KIND_STYLES[item.kind]
-                  const KindIcon = style.icon
 
                   return (
                     <li key={item.id} className="relative">
-                      <Reveal delay={idx * 0.06}>
-                        {/* Timeline planet node */}
+                      <Reveal delay={idx * 0.05}>
                         <span
                           aria-hidden="true"
-                          className={`absolute -left-7 top-6 h-4 w-4 rounded-full ring-4 sm:-left-9 ${style.dot}`}
+                          className={`absolute -left-7 top-1.5 h-3.5 w-3.5 rounded-full ring-4 sm:-left-9 ${style.dot}`}
                         />
 
-                        <div className="pastel-surface rounded-[1.75rem] p-5 transition-transform duration-200 hover:-translate-y-0.5 sm:p-6">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${style.badge}`}
-                            >
-                              <KindIcon className="h-3 w-3" aria-hidden="true" />
-                              {item.kind}
-                            </span>
-
-                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-plum-muted">
-                              <Calendar className="h-3.5 w-3.5 text-lavender" aria-hidden="true" />
-                              {item.period ?? 'Dates to be confirmed'}
-                            </span>
-                          </div>
-
-                          <h3 className="mt-3 font-display text-lg font-bold text-plum sm:text-xl">
-                            {item.role}
-                          </h3>
-                          <p className="text-sm font-extrabold text-plum-soft">
-                            {item.organization}
-                          </p>
-                          <p className="mt-2 text-sm leading-relaxed text-plum-soft">
-                            {item.description}
-                          </p>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${style.label}`}
+                          >
+                            {item.kind}
+                          </span>
+                          <span className="font-mono text-xs text-plum-muted">
+                            {item.period ?? 'Dates to be confirmed'}
+                          </span>
                         </div>
+
+                        <h3 className="mt-2 font-display text-lg font-semibold text-plum sm:text-[1.25rem]">
+                          {item.role}
+                        </h3>
+                        <p className="text-sm font-semibold text-plum-soft">
+                          {item.organization}
+                        </p>
+                        <p className="mt-1.5 max-w-[54ch] text-sm leading-[1.75] text-plum-soft">
+                          {item.description}
+                        </p>
                       </Reveal>
                     </li>
                   )
@@ -114,11 +88,43 @@ export function Experience() {
             </div>
           </div>
 
-          {/* Right column: Pastel pink cratered moon with flag on clouds */}
-          <div className="relative mx-auto flex w-full max-w-[340px] justify-center sm:max-w-[390px] lg:col-span-5 lg:max-w-none">
-            <Reveal delay={0.14} className="w-full">
-              <div className="animate-float-gentle mx-auto flex justify-center">
-                <FlaggedMoon className="w-full max-w-[380px] drop-shadow-[0_18px_28px_rgba(56,44,67,0.12)]" />
+          {/* Right column: Grounded reading cosmic owl in quiet observatory frame */}
+          <div className="lg:sticky lg:top-28 lg:col-span-5">
+            <Reveal delay={0.1}>
+              <div className="relative overflow-hidden rounded-[2rem] border border-plum/10 bg-gradient-to-b from-pink-soft/45 via-lavender-soft/35 to-cream-soft p-7 pb-6">
+                <svg
+                  viewBox="0 0 360 280"
+                  fill="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+                >
+                  <circle
+                    cx="180"
+                    cy="140"
+                    r="112"
+                    stroke="#F5B8C8"
+                    strokeWidth="1.25"
+                    strokeDasharray="4 6"
+                  />
+                </svg>
+
+                <div className="relative z-10 flex flex-col items-center pt-4">
+                  <img
+                    src="/illustrations/owl-experience.png"
+                    alt="owlleeve cosmic owl mascot sitting and reading a purple book with a pink orbital ring"
+                    className="h-auto w-[74%] max-w-[235px] object-contain select-none"
+                    loading="lazy"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="owl-ground-shadow -mt-2 h-5 w-[64%] rounded-full"
+                  />
+                </div>
+
+                <div className="relative z-10 mt-6 flex items-center justify-between border-t border-plum/10 pt-3.5 font-mono text-[10.5px] tracking-[0.06em] text-plum-muted">
+                  <span>FIG. 02 · READING NOTES</span>
+                  <span>UNDIP · INFORMATICS</span>
+                </div>
               </div>
             </Reveal>
           </div>

@@ -1,19 +1,22 @@
-import { ArrowUp, Clock, Sparkles } from 'lucide-react'
+import { ArrowUp, Clock } from 'lucide-react'
 import { site } from '../../data'
 import { useLocalTime } from '../../hooks/useLocalTime'
 import { scrollToSection, scrollToTop } from '../../lib/smoothScroll'
-import { StarMark } from '../ui/StarMark'
+import { OwlLogo } from '../ui/OwlLogo'
 
 export function Footer() {
   const localTime = useLocalTime()
 
   return (
-    <footer className="relative border-t border-plum/10 bg-cream-soft/80 py-10">
+    <footer className="relative border-t border-plum/10 bg-cream py-10">
       <div className="shell flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1.5">
-          <div className="inline-flex items-center gap-1.5 font-display text-lg font-bold text-plum">
-            <span>{site.name}</span>
-            <StarMark className="h-3.5 w-3.5 text-butter" />
+          <div className="inline-flex items-center gap-2 font-display text-lg font-semibold text-plum">
+            <OwlLogo className="h-8 w-8 shrink-0" />
+            <span>owlleeve</span>
+            <span className="font-sans text-sm font-medium text-plum-muted">
+              · {site.name}
+            </span>
           </div>
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm font-medium text-plum-muted">
             <span>{site.location}</span>
@@ -25,7 +28,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
           {site.nav.slice(0, 4).map((item) => (
             <a
               key={item.id}
@@ -34,7 +37,7 @@ export function Footer() {
                 event.preventDefault()
                 scrollToSection(item.id)
               }}
-              className="rounded-full px-3 py-1.5 text-sm font-semibold text-plum-soft transition-colors hover:bg-lavender-soft hover:text-plum"
+              className="rounded-full px-3 py-1.5 text-sm font-medium text-plum-soft transition-colors hover:bg-lavender-soft hover:text-plum"
             >
               {item.label}
             </a>
@@ -44,7 +47,7 @@ export function Footer() {
             type="button"
             onClick={scrollToTop}
             aria-label="Back to top"
-            className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-plum/12 bg-cream px-4 py-2 text-xs font-bold text-plum shadow-sm transition-all hover:-translate-y-0.5 hover:bg-butter-soft"
+            className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-plum/12 bg-cream-soft px-4 py-2 text-xs font-semibold text-plum transition-colors hover:bg-lavender-soft"
           >
             <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
             Top
@@ -52,11 +55,8 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="shell mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-plum/8 pt-5 text-xs font-semibold text-plum-muted">
-        <span className="inline-flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-pink" aria-hidden="true" />
-          Crafted in pastel orbit · {site.university}
-        </span>
+      <div className="shell mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-plum/8 pt-5 text-xs font-medium text-plum-muted">
+        <span>{site.university} · Personal Portfolio</span>
         <a
           href={site.links.github}
           target="_blank"

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Menu, Volume2, VolumeX } from 'lucide-react'
 import { site } from '../../data'
 import { scrollToSection, scrollToTop } from '../../lib/smoothScroll'
-import { StarMark } from '../ui/StarMark'
+import { OwlLogo } from '../ui/OwlLogo'
 
 interface HeaderProps {
   soundEnabled: boolean
@@ -30,28 +30,37 @@ export function Header({
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-cream/90 py-3 shadow-[0_8px_28px_-14px_rgba(56,44,67,0.16)] backdrop-blur-md'
-          : 'bg-transparent py-4 sm:py-5'
+          ? 'border-b border-plum/10 bg-cream/92 py-3 backdrop-blur-md'
+          : 'border-b border-transparent bg-transparent py-5'
       }`}
     >
       <div className="shell flex items-center justify-between gap-4">
+        {/* Editorial observatory brand lockup */}
         <a
           href="#top"
           onClick={(event) => {
             event.preventDefault()
             scrollToTop()
           }}
-          className="group inline-flex items-center gap-1.5 font-display text-[1.45rem] font-bold tracking-[-0.02em] text-plum transition-transform duration-200 hover:scale-[1.02]"
+          className="group inline-flex items-center gap-2.5"
         >
-          <span>Olivia</span>
-          <StarMark className="h-4 w-4 text-butter drop-shadow-[0_1px_1px_rgba(56,44,67,0.22)] transition-transform duration-300 group-hover:rotate-45" />
+          <OwlLogo className="h-9 w-9 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-[1.25rem] font-semibold tracking-[-0.02em] text-plum">
+              owlleeve
+            </span>
+            <span className="mt-0.5 hidden font-mono text-[10px] tracking-[0.12em] text-plum-muted sm:block">
+              SEMARANG · ID
+            </span>
+          </span>
         </a>
 
+        {/* Numbered editorial navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-1 md:flex"
+          className="hidden items-center gap-7 md:flex"
         >
-          {desktopLinks.map((item) => (
+          {desktopLinks.map((item, idx) => (
             <a
               key={item.id}
               href={item.href}
@@ -59,24 +68,28 @@ export function Header({
                 event.preventDefault()
                 scrollToSection(item.id)
               }}
-              className="rounded-full px-4 py-2 text-[15px] font-semibold text-plum/80 transition-all duration-200 hover:bg-lavender-soft/80 hover:text-plum"
+              className="group inline-flex items-baseline gap-1.5 text-[14px] font-medium text-plum-soft transition-colors hover:text-plum"
             >
-              {item.label}
+              <span className="font-mono text-[10px] text-plum-muted transition-colors group-hover:text-violet">
+                0{idx + 1}
+              </span>
+              <span>{item.label}</span>
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        {/* Right actions */}
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onToggleSound}
             aria-label={soundEnabled ? 'Mute ambient sound' : 'Play ambient sound'}
             aria-pressed={soundEnabled}
             title={soundEnabled ? 'Ambient sound: On' : 'Ambient sound: Off'}
-            className={`grid h-10 w-10 place-items-center rounded-full border transition-all duration-200 ${
+            className={`grid h-9 w-9 place-items-center rounded-full border transition-colors ${
               soundEnabled
-                ? 'border-lavender bg-lavender-soft text-plum shadow-sm'
-                : 'border-plum/10 bg-cream-soft/90 text-plum/65 hover:border-lavender hover:text-plum'
+                ? 'border-lavender bg-lavender-soft text-plum'
+                : 'border-plum/12 bg-cream-soft text-plum-soft hover:border-lavender hover:text-plum'
             }`}
           >
             {soundEnabled ? (
@@ -92,19 +105,18 @@ export function Header({
               event.preventDefault()
               scrollToSection('contact')
             }}
-            className="btn-plum hidden px-5 py-2.5 text-[14px] md:inline-flex"
+            className="btn-plum hidden px-5 py-2 text-[13.5px] md:inline-flex"
           >
-            <span>Contact</span>
-            <StarMark className="h-3.5 w-3.5 text-butter" />
+            <span>Say Hello</span>
           </a>
 
           <button
             type="button"
             onClick={onOpenMenu}
             aria-label="Open navigation menu"
-            className="grid h-10 w-10 place-items-center rounded-full border border-plum/12 bg-cream-soft text-plum shadow-sm transition-colors hover:bg-lavender-soft md:hidden"
+            className="grid h-9 w-9 place-items-center rounded-full border border-plum/12 bg-cream-soft text-plum transition-colors hover:bg-lavender-soft md:hidden"
           >
-            <Menu className="h-5 w-5" aria-hidden="true" />
+            <Menu className="h-4.5 w-4.5" aria-hidden="true" />
           </button>
         </div>
       </div>

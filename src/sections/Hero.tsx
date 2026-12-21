@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
-import { ArrowRight, MapPin } from 'lucide-react'
-import { site } from '../data'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { projects, site } from '../data'
 import { gsap } from '../lib/gsap'
 import { scrollToSection } from '../lib/smoothScroll'
-import { CloudDivider, PastelPlanet } from '../components/ui/SpaceDecor'
 import { StarMark } from '../components/ui/StarMark'
 
 export function Hero() {
@@ -18,26 +17,26 @@ export function Hero() {
     media.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.fromTo(
         '[data-hero-stagger]',
-        { y: 22, autoAlpha: 0 },
+        { y: 16, autoAlpha: 0 },
         {
           y: 0,
           autoAlpha: 1,
-          duration: 0.85,
-          stagger: 0.08,
-          ease: 'power3.out',
+          duration: 0.7,
+          stagger: 0.07,
+          ease: 'power2.out',
           clearProps: 'transform,opacity,visibility',
         },
       )
 
       gsap.fromTo(
-        '[data-hero-art]',
-        { scale: 0.94, autoAlpha: 0 },
+        '[data-hero-stage]',
+        { y: 14, autoAlpha: 0 },
         {
-          scale: 1,
+          y: 0,
           autoAlpha: 1,
-          duration: 1,
-          delay: 0.15,
-          ease: 'power3.out',
+          duration: 0.85,
+          delay: 0.1,
+          ease: 'power2.out',
           clearProps: 'transform,opacity,visibility',
         },
       )
@@ -50,36 +49,29 @@ export function Hero() {
     <section
       id="top"
       ref={sectionRef}
-      className="relative overflow-hidden bg-cream pt-24 sm:pt-28 lg:pt-32"
+      className="relative overflow-hidden bg-cream pb-16 pt-28 sm:pb-24 sm:pt-32 lg:pb-28 lg:pt-36"
     >
-      {/* Dreamy pastel nebula glows */}
+      {/* Subtle star-chart dot field fading out downward */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-12 h-72 w-72 rounded-full bg-butter/40 blur-3xl sm:h-96 sm:w-96"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 top-8 h-80 w-80 rounded-full bg-lavender/45 blur-3xl sm:h-[28rem] sm:w-[28rem]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-12 left-1/3 h-64 w-80 rounded-full bg-pink/35 blur-3xl"
+        className="observatory-dots pointer-events-none absolute inset-x-0 top-0 h-[460px] [mask-image:linear-gradient(to_bottom,black_30%,transparent_100%)]"
       />
 
-      <div className="shell relative z-10 pb-12 sm:pb-16 lg:pb-20">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          {/* Left column: personal intro */}
-          <div className="relative z-10 lg:col-span-6">
-            <div data-hero-stagger className="inline-flex items-center gap-2 rounded-full border border-butter bg-butter-soft px-4 py-1.5 shadow-sm">
-              <StarMark className="h-3.5 w-3.5 text-peach" />
-              <span className="font-display text-sm font-semibold text-plum">
-                Hi, I&apos;m
-              </span>
-            </div>
+      <div className="shell relative z-10">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-12">
+          {/* Left column: personal portfolio typography */}
+          <div className="lg:col-span-6">
+            <p
+              data-hero-stagger
+              className="inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-plum-muted"
+            >
+              <StarMark className="h-3 w-3 text-pink" />
+              <span>Personal Portfolio · owlleeve</span>
+            </p>
 
             <h1
               data-hero-stagger
-              className="mt-4 font-display text-[clamp(2.9rem,8vw,4.9rem)] font-bold leading-[0.98] tracking-[-0.03em] text-plum"
+              className="mt-4 font-display text-[clamp(2.9rem,7vw,4.7rem)] font-semibold leading-[1.01] tracking-[-0.03em] text-plum"
             >
               Olivia
               <br />
@@ -88,127 +80,128 @@ export function Hero() {
 
             <p
               data-hero-stagger
-              className="mt-4 inline-flex flex-wrap items-center gap-2 text-lg font-extrabold text-plum sm:text-xl"
+              className="mt-4 text-base font-semibold text-plum sm:text-lg"
             >
-              <span>{site.role}</span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-mint-soft px-3 py-0.5 text-xs font-bold text-plum-soft">
-                <MapPin className="h-3 w-3 text-plum/70" aria-hidden="true" />
-                Semarang, ID
-              </span>
+              {site.role}
             </p>
 
             <p
               data-hero-stagger
-              className="mt-4 max-w-[44ch] text-base leading-relaxed text-plum-soft sm:text-[17px]"
+              className="mt-3.5 max-w-[45ch] text-[15.5px] leading-[1.75] text-plum-soft sm:text-base"
             >
               {site.heroDescription}
             </p>
 
+            {/* Primary & editorial secondary actions */}
             <div
               data-hero-stagger
-              className="mt-7 flex flex-wrap items-center gap-3.5"
+              className="mt-8 flex flex-wrap items-center gap-4"
             >
               <button
                 type="button"
                 onClick={() => scrollToSection('works')}
-                className="btn-plum px-6 py-3.5 text-[15px] sm:px-7"
+                className="btn-plum px-6 py-3.5 text-sm sm:px-7 sm:text-[15px]"
               >
                 <span>Explore My Work</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => scrollToSection('about')}
-                className="btn-lavender px-5 py-3.5 text-[15px]"
+              <a
+                href={site.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-1.5 border-b border-plum/25 pb-1 text-sm font-semibold text-plum transition-colors hover:border-plum"
               >
-                <span>About Me</span>
-              </button>
+                <span>GitHub</span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </a>
             </div>
 
+            {/* Quiet portfolio metadata bar */}
             <div
               data-hero-stagger
-              className="mt-7 inline-flex items-center gap-2 rounded-full border border-plum/10 bg-cream-soft/90 px-4 py-2 text-xs font-bold text-plum-soft shadow-sm"
+              className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-plum/10 pt-5 text-xs font-medium text-plum-muted"
             >
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-mint opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-mint ring-2 ring-mint/30" />
+              <span className="inline-flex items-center gap-2 text-plum-soft">
+                <span className="h-2 w-2 rounded-full bg-mint" aria-hidden="true" />
+                {site.availability}
               </span>
-              <span>{site.availability}</span>
+              <span aria-hidden="true">·</span>
+              <span>{site.location}</span>
+              <span aria-hidden="true">·</span>
+              <span>{projects.length} Selected Projects</span>
             </div>
           </div>
 
-          {/* Right column: Olivia character + pastel orbit stage */}
+          {/* Right column: Arched Celestial Observatory Window grounding the Hero Owl */}
           <div
-            data-hero-art
-            className="relative mx-auto w-full max-w-[430px] sm:max-w-[500px] lg:col-span-6 lg:max-w-none"
+            data-hero-stage
+            className="mx-auto w-full max-w-[400px] sm:max-w-[440px] lg:col-span-6 lg:max-w-[470px]"
           >
-            {/* Large decorative tilted orbit behind character */}
-            <svg
-              viewBox="0 0 560 440"
-              fill="none"
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)]"
-            >
-              <ellipse
-                cx="285"
-                cy="225"
-                rx="252"
-                ry="118"
-                transform="rotate(-14 285 225)"
-                stroke="#C8B6F0"
-                strokeWidth="2.5"
-                strokeDasharray="7 8"
-                opacity="0.72"
+            <div className="celestial-window relative overflow-hidden rounded-t-[13rem] rounded-b-[2rem] px-6 pb-6 pt-12 sm:px-9 sm:pb-7 sm:pt-14">
+              {/* Astronomical orbital rings drawn inside the window behind the owl */}
+              <svg
+                viewBox="0 0 440 380"
+                fill="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full opacity-80"
+              >
+                <circle
+                  cx="220"
+                  cy="190"
+                  r="152"
+                  stroke="#C8B6F0"
+                  strokeWidth="1.25"
+                  strokeDasharray="4 6"
+                />
+                <ellipse
+                  cx="220"
+                  cy="225"
+                  rx="185"
+                  ry="68"
+                  transform="rotate(-12 220 225)"
+                  stroke="#F5B8C8"
+                  strokeWidth="1.25"
+                  opacity="0.7"
+                />
+                <circle cx="96" cy="96" r="4" fill="#FFE59A" />
+                <circle cx="348" cy="118" r="3" fill="#F5B8C8" />
+                <circle cx="332" cy="76" r="2" fill="#C8B6F0" />
+              </svg>
+
+              {/* Soft ambient warm backlight behind mascot */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-[48%] h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cream-soft/90 blur-2xl"
               />
-              <ellipse
-                cx="285"
-                cy="225"
-                rx="212"
-                ry="92"
-                transform="rotate(9 285 225)"
-                stroke="#F5B8C8"
-                strokeWidth="2"
-                opacity="0.52"
-              />
-            </svg>
 
-            {/* Floating mini planets around the orbit */}
-            <div className="animate-float-slow pointer-events-none absolute -left-2 top-6 z-20 sm:left-2 sm:top-10">
-              <PastelPlanet palette="lavender" ring ringTilt={-20} className="h-12 w-12 sm:h-16 sm:w-16" />
-            </div>
+              {/* Grounded Cosmic Owl illustration */}
+              <div className="relative z-10 mx-auto flex flex-col items-center pt-4">
+                <img
+                  src="/illustrations/owl-hero.png"
+                  alt="owlleeve cosmic owl mascot typing on a pastel lavender laptop with a pink orbital ring"
+                  className="animate-float-gentle relative z-10 w-[86%] max-w-[340px] object-contain select-none"
+                  loading="eager"
+                />
+                {/* Soft grounded contact shadow integrating owl onto the window floor */}
+                <div
+                  aria-hidden="true"
+                  className="owl-ground-shadow -mt-4 h-7 w-[72%] rounded-full"
+                />
+              </div>
 
-            <div className="animate-float-delayed pointer-events-none absolute right-2 top-2 z-20 sm:right-6 sm:top-4">
-              <PastelPlanet palette="butter" className="h-11 w-11 sm:h-14 sm:w-14" />
-            </div>
-
-            <div className="animate-float-gentle pointer-events-none absolute bottom-10 -left-1 z-20 sm:bottom-12 sm:left-4">
-              <PastelPlanet palette="peach" className="h-9 w-9 sm:h-11 sm:w-11" />
-            </div>
-
-            <div className="animate-float-slow pointer-events-none absolute bottom-16 right-0 z-20 sm:right-2">
-              <PastelPlanet palette="mint" ring ringTilt={16} className="h-10 w-10 sm:h-12 sm:w-12" />
-            </div>
-
-            {/* Twinkling stars */}
-            <StarMark className="animate-twinkle pointer-events-none absolute left-14 top-2 z-20 h-5 w-5 text-butter" />
-            <StarMark className="animate-twinkle-delayed pointer-events-none absolute right-14 bottom-6 z-20 h-4 w-4 text-pink" />
-            <StarMark className="animate-twinkle pointer-events-none absolute right-1/3 top-0 z-20 h-3.5 w-3.5 text-lavender" />
-
-            {/* Main character illustration */}
-            <div className="animate-float-gentle relative z-10 mx-auto aspect-square w-full max-w-[460px]">
-              <img
-                src="/illustrations/hero-olivia.jpg"
-                alt="Illustration of Olivia Oktaviani working on her lavender laptop with a sleeping cat surrounded by pastel planets"
-                className="illustration-blend h-full w-full object-contain select-none"
-                loading="eager"
-              />
+              {/* Quiet observatory plate caption */}
+              <div className="relative z-10 mt-5 flex items-center justify-between border-t border-plum/10 pt-3.5 font-mono text-[10.5px] tracking-[0.06em] text-plum-muted">
+                <span>FIG. 01 · OWLLEEVE AT DESK</span>
+                <span>07°S · 110°E</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-
-      <CloudDivider />
     </section>
   )
 }

@@ -5,16 +5,14 @@ import {
   ArrowUpRight,
   Calendar,
   ExternalLink,
-  Sparkles,
   X,
 } from 'lucide-react'
-import { GitHubIcon } from '../ui/SocialIcons'
 import { projects } from '../../data'
 import { useReducedMotion } from '../../hooks/useMediaQuery'
 import { gsap } from '../../lib/gsap'
 import type { Project } from '../../types'
+import { GitHubIcon } from '../ui/SocialIcons'
 import { PastelPlanet } from '../ui/SpaceDecor'
-import { StarMark } from '../ui/StarMark'
 import { getPlanetTheme } from './planetThemes'
 
 interface ProjectDetailProps {
@@ -53,15 +51,14 @@ export function ProjectDetail({
     gsap
       .timeline({ onComplete: onClose })
       .to(panelRef.current, {
-        y: 18,
-        scale: 0.97,
+        y: 12,
         autoAlpha: 0,
-        duration: 0.25,
+        duration: 0.2,
         ease: 'power2.in',
       })
       .to(
         rootRef.current,
-        { autoAlpha: 0, duration: 0.22, ease: 'power2.inOut' },
+        { autoAlpha: 0, duration: 0.18, ease: 'power2.inOut' },
         0.04,
       )
   }, [onClose, reducedMotion])
@@ -98,13 +95,12 @@ export function ProjectDetail({
     media.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.fromTo(
         panel,
-        { y: 20, scale: 0.98, autoAlpha: 0 },
+        { y: 14, autoAlpha: 0 },
         {
           y: 0,
-          scale: 1,
           autoAlpha: 1,
-          duration: 0.35,
-          ease: 'power3.out',
+          duration: 0.28,
+          ease: 'power2.out',
           clearProps: 'transform,opacity,visibility',
         },
       )
@@ -123,17 +119,16 @@ export function ProjectDetail({
       onClick={(event) => {
         if (event.target === rootRef.current) requestClose()
       }}
-      className="fixed inset-0 z-[115] flex items-center justify-center bg-plum/35 p-3 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-[115] flex items-center justify-center bg-plum/30 p-3 backdrop-blur-sm sm:p-6"
     >
       <div
         ref={panelRef}
-        className="detail-scroll relative max-h-[92vh] w-full max-w-[820px] overflow-y-auto rounded-[2rem] border border-plum/12 bg-cream shadow-2xl"
+        className="detail-scroll relative max-h-[92vh] w-full max-w-[780px] overflow-y-auto rounded-3xl border border-plum/12 bg-cream shadow-xl"
       >
-        {/* Sticky modal header */}
-        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-plum/8 bg-cream/92 px-5 py-4 backdrop-blur-md sm:px-8">
-          <span className="inline-flex items-center gap-2 font-display text-sm font-semibold text-plum-soft">
-            <StarMark className="h-3.5 w-3.5 text-butter" />
-            Planet {project.index} · Project Details
+        {/* Header bar */}
+        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-plum/8 bg-cream/95 px-5 py-4 backdrop-blur-md sm:px-8">
+          <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-plum-muted">
+            Planet {project.index} / {projects.length.toString().padStart(2, '0')}
           </span>
 
           <button
@@ -141,86 +136,83 @@ export function ProjectDetail({
             type="button"
             onClick={requestClose}
             aria-label="Close project details"
-            className="grid h-9 w-9 place-items-center rounded-full border border-plum/12 bg-cream-soft text-plum transition-colors hover:bg-pink-soft"
+            className="grid h-9 w-9 place-items-center rounded-full border border-plum/12 bg-cream-soft text-plum transition-colors hover:bg-lavender-soft"
           >
-            <X className="h-4.5 w-4.5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         <div className="p-5 sm:p-8">
-          {/* Top banner with planet visual */}
-          <div className="relative overflow-hidden rounded-[1.75rem] border border-plum/8 bg-gradient-to-br from-lavender-soft/65 via-cream-soft to-pink-soft/55 p-6 sm:p-8">
-            <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
-              <div className="animate-float-slow relative grid h-32 w-32 shrink-0 place-items-center sm:h-36 sm:w-36">
-                <PastelPlanet
-                  palette={theme.palette}
-                  ring={theme.ring}
-                  ringTilt={theme.ringTilt}
-                  className="h-full w-full drop-shadow-[0_14px_22px_rgba(56,44,67,0.18)]"
-                />
-                <span className="pointer-events-none absolute grid h-12 w-12 place-items-center rounded-2xl bg-cream/90 text-plum shadow-sm">
-                  <Icon className="h-6 w-6" aria-hidden="true" />
+          {/* Top summary with planet identity */}
+          <div className="flex flex-col items-center gap-6 border-b border-plum/10 pb-7 sm:flex-row sm:items-center">
+            <div className="relative grid h-28 w-28 shrink-0 place-items-center sm:h-32 sm:w-32">
+              <PastelPlanet
+                palette={theme.palette}
+                ring={theme.ring}
+                ringTilt={theme.ringTilt}
+                className="h-full w-full"
+              />
+              <span className="pointer-events-none absolute grid h-11 w-11 place-items-center rounded-2xl bg-cream/90 text-plum">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </div>
+
+            <div className="text-center sm:text-left">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 sm:justify-start">
+                <span
+                  className={`rounded-full px-3 py-0.5 text-xs font-semibold text-plum ${theme.pillBg}`}
+                >
+                  {project.category}
+                </span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-plum-muted">
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                  {project.year ?? 'Year to be confirmed'}
                 </span>
               </div>
 
-              <div className="text-center sm:text-left">
-                <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                  <span
-                    className={`rounded-full px-3.5 py-1 text-xs font-bold text-plum ${theme.pillBg}`}
-                  >
-                    {project.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-cream/90 px-3 py-1 text-xs font-bold text-plum-muted">
-                    <Calendar className="h-3 w-3" aria-hidden="true" />
-                    {project.year ?? 'Year to be confirmed'}
-                  </span>
-                </div>
-
-                <h2
-                  id="project-detail-title"
-                  className="mt-3 font-display text-3xl font-bold tracking-[-0.02em] text-plum sm:text-4xl"
-                >
-                  {project.name}
-                </h2>
-              </div>
+              <h2
+                id="project-detail-title"
+                className="mt-2.5 font-display text-3xl font-semibold tracking-[-0.02em] text-plum sm:text-4xl"
+              >
+                {project.name}
+              </h2>
             </div>
           </div>
 
-          {/* Body content */}
-          <div className="mt-6 grid gap-6 md:grid-cols-12">
+          {/* Details */}
+          <div className="mt-7 grid gap-8 md:grid-cols-12">
             <div className="md:col-span-7">
-              <h3 className="font-display text-sm font-bold uppercase tracking-[0.12em] text-plum-muted">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-plum-muted">
                 Overview
               </h3>
-              <p className="mt-2.5 text-base leading-[1.75] text-plum-soft">
+              <p className="mt-2.5 text-[15px] leading-[1.75] text-plum-soft">
                 {project.description}
               </p>
 
               {project.note && (
-                <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-butter bg-butter-soft/75 p-4 text-sm font-semibold text-plum-soft">
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-peach" aria-hidden="true" />
-                  <span>{project.note}</span>
-                </div>
+                <p className="mt-5 border-l-2 border-lavender pl-4 text-sm text-plum-muted">
+                  {project.note}
+                </p>
               )}
             </div>
 
-            <div className="flex flex-col gap-5 md:col-span-5">
+            <div className="flex flex-col gap-6 md:col-span-5">
               <div>
-                <h3 className="font-display text-sm font-bold uppercase tracking-[0.12em] text-plum-muted">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-plum-muted">
                   Technologies
                 </h3>
-                <div className="mt-2.5 flex flex-wrap gap-2">
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {project.tags.length > 0 ? (
                     project.tags.map((tag) => (
                       <span
                         key={tag}
-                        className={`rounded-full border px-3 py-1 text-xs font-bold text-plum ${theme.chipBg}`}
+                        className="rounded-full border border-plum/10 bg-cream-soft px-3 py-1 text-xs font-medium text-plum"
                       >
                         {tag}
                       </span>
                     ))
                   ) : (
-                    <span className="rounded-full border border-dashed border-plum/20 bg-cream-soft px-3 py-1 text-xs font-semibold text-plum-muted">
+                    <span className="text-xs font-medium text-plum-muted">
                       Stack to be documented
                     </span>
                   )}
@@ -228,10 +220,10 @@ export function ProjectDetail({
               </div>
 
               <div>
-                <h3 className="font-display text-sm font-bold uppercase tracking-[0.12em] text-plum-muted">
+                <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-plum-muted">
                   Links
                 </h3>
-                <div className="mt-2.5 flex flex-col gap-2.5">
+                <div className="mt-2.5 flex flex-col gap-2">
                   {project.links.length > 0 ? (
                     project.links.map((link) => (
                       <a
@@ -255,7 +247,7 @@ export function ProjectDetail({
                       </a>
                     ))
                   ) : (
-                    <span className="rounded-2xl border border-dashed border-plum/18 bg-cream-soft px-4 py-2.5 text-xs font-semibold text-plum-muted">
+                    <span className="text-xs font-medium text-plum-muted">
                       Repository &amp; demo not yet published
                     </span>
                   )}
@@ -264,21 +256,21 @@ export function ProjectDetail({
             </div>
           </div>
 
-          {/* Previous / Next navigation */}
+          {/* Previous / Next */}
           <div className="mt-8 grid grid-cols-2 gap-3 border-t border-plum/10 pt-6">
             <button
               type="button"
               onClick={() => onNavigate(previous)}
-              className="group flex items-center gap-3 rounded-2xl border border-plum/10 bg-cream-soft p-3 text-left transition-colors hover:bg-lavender-soft/60"
+              className="group flex items-center gap-3 rounded-2xl p-2.5 text-left transition-colors hover:bg-cream-soft"
             >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream text-plum shadow-xs">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-plum/12 bg-cream text-plum">
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="min-w-0">
-                <span className="block text-[11px] font-bold text-plum-muted">
+                <span className="block text-[11px] font-medium text-plum-muted">
                   Previous
                 </span>
-                <span className="block truncate font-display text-sm font-bold text-plum">
+                <span className="block truncate font-display text-sm font-semibold text-plum">
                   {previous.name}
                 </span>
               </span>
@@ -287,17 +279,17 @@ export function ProjectDetail({
             <button
               type="button"
               onClick={() => onNavigate(next)}
-              className="group flex items-center justify-end gap-3 rounded-2xl border border-plum/10 bg-cream-soft p-3 text-right transition-colors hover:bg-pink-soft/60"
+              className="group flex items-center justify-end gap-3 rounded-2xl p-2.5 text-right transition-colors hover:bg-cream-soft"
             >
               <span className="min-w-0">
-                <span className="block text-[11px] font-bold text-plum-muted">
+                <span className="block text-[11px] font-medium text-plum-muted">
                   Next
                 </span>
-                <span className="block truncate font-display text-sm font-bold text-plum">
+                <span className="block truncate font-display text-sm font-semibold text-plum">
                   {next.name}
                 </span>
               </span>
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream text-plum shadow-xs">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-plum/12 bg-cream text-plum">
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </span>
             </button>
