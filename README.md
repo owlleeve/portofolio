@@ -1,18 +1,35 @@
-# Olivia Oktaviani — Portfolio
+# Owlleeve — Olivia Oktaviani Portfolio
 
-An immersive, motion-driven portfolio built with React, Vite, TypeScript, Tailwind
-CSS, GSAP, Lenis, and Lucide. The design direction is near-black and typographic:
-full-screen compositions, a spatial project spiral, oversized type, and a restrained
-lime accent.
+A personal developer portfolio for **Olivia Oktaviani**, Informatics undergraduate at Universitas Diponegoro (Semarang, Indonesia). Built with a **pastel celestial & orbital** visual identity, featuring the original **Owlleeve** cosmic owl mascot, an interactive 2.5D orbital project showcase, editorial section atmospheres, and CV-verified project, internship, competition, and technical skill records.
 
-## Run locally
+## Tech Stack
+
+- **Framework**: React 19 + TypeScript + Vite 8
+- **Styling**: Tailwind CSS v4 (custom pastel design tokens: warm cream `#FFF9EF`, lavender `#C8B6F0`, soft pink `#F5B8C8`, peach `#FFB99E`, butter yellow `#FFE59A`, mint `#B8DDC5`, deep plum `#382C43`)
+- **Typography**: `Fredoka` (display) & `Plus Jakarta Sans` (body)
+- **Motion & Interaction**: GSAP, Lenis smooth scrolling, native `IntersectionObserver`, and isolated `requestAnimationFrame` DOM transforms for the orbital system
+- **Icons**: Lucide React + custom inline SVG celestial & brand icons
+
+## Key Features
+
+- **Hero & About**: Editorial introduction with interactive cosmic owl mascot, Education card (`S1 Informatika UNDIP, Jul 2024 – Expected Jul 2028`), and core engineering focus areas.
+- **Interactive 2.5D Orbital Projects Showcase**:
+  - Four team projects (**TandaIU**, **Ruvana**, **FuriosaRacing**, **BPI Challenge 2017 Analyzer**) orbiting along tilted elliptical tracks with post-rotation screen-space depth layering (back/front arc splitting).
+  - Isolated `requestAnimationFrame` DOM transforms (no per-frame React re-renders), drag-to-rotate interaction, Pause/Play control, per-planet hover pause, and `prefers-reduced-motion` support.
+  - Dual viewing modes: **Orbit** (interactive constellation) and **Showcase** (editorial index).
+  - **Accessible Project Detail Modal**: Opens on planet click with deep-link support (`#work/<id>`), keyboard focus trap (`Tab` / `Shift+Tab`), `Escape` and backdrop close, `← / →` project navigation, scroll lock, focus restoration back to the selected planet, and a ready-to-use visual preview slot.
+- **Experience, Competitions & Organizations**: Interactive 3-tab showcase covering the **DPUPK UNDIP Software Developer Internship** (with 4 selectable projects: `SKP-DPUPK`, `Board-Game`, `ZeroLib`, `Penerbitan Buku`), national competitions (**GEMASTIK XIX**, **JOINTS UGM**, **IFEST UNPAD**), and campus organizations.
+- **Skills, Certifications & Languages**: Category-filterable technical stack across 6 groups, flowing tech marquee, **Oracle & Cisco Certifications**, and **Indonesian / English** proficiency strip.
+- **Contact & Footer**: Deep starry plum closing section with clickable Email (`oliviaoktaviani10@gmail.com`) and GitHub (`github.com/owlleeve`) links.
+
+## Run Locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Checks
+## Verification & Production Build
 
 ```bash
 npm run typecheck
@@ -20,77 +37,32 @@ npm run build
 npm run preview
 ```
 
-## Experience
+## Project Structure
 
-- **Opening screen** — enter with or without ambient sound. Sound is off until the
-  visitor chooses it and can be toggled from the header or menu.
-- **Hero** — full-screen identity composition with orbital motion, scroll parallax,
-  and pointer drift.
-- **Works** — the central feature, with two working modes:
-  - **Spiral** — scroll-driven 3D composition on desktop; a swipeable horizontal
-    gallery on touch devices and with reduced motion.
-  - **List** — large-type index with category, year, technology, and a hover preview.
-  - Selecting any project opens a detail view with stack, links, and previous/next
-    navigation. Deep links such as `/#work/pavana` work directly.
-- **Navigation** — a menu button opens a full-screen overlay with oversized links.
-- **About / Experience / Skills / Contact** — editorial dark sections using only
-  verified information.
-
-## Structure
-
-```
+```text
+public/
+  illustrations/          Cosmic owl mascot illustrations (transparent PNGs)
+  owlleeve-logo.png       Primary navbar & footer mascot logo
+  favicon-*.png / .ico    Transparent owl favicons (16x16, 32x32, 48x48, 180x180)
 src/
   components/
-    layout/       Header, MenuOverlay, Footer
-    projects/     SpiralGallery, ProjectList, ProjectDetail, ModeToggle
-    ui/           Intro, CustomCursor, Reveal, Marquee, ProjectArtwork, ...
-  data/           Editable portfolio content
-  hooks/          Media queries, ambient sound, local time
-  lib/            GSAP setup, Lenis smooth-scroll helpers
-  sections/       Hero, Works, About, Experience, Skills, Contact
-  types/          Shared TypeScript types
-  App.tsx
-  index.css
-  main.tsx
+    layout/               Header, MenuOverlay, Footer
+    projects/             OrbitGallery, ProjectOrbitArtifact, ProjectDetail, ProjectList, ModeToggle
+    ui/                   OwlLogo, InteractiveOwl, EditorialDecor, SectionTransition, Reveal, ScrollProgress
+  data/                   CV-aligned content (site.ts, projects.ts, experience.ts, skills.ts)
+  hooks/                  Media queries, reduced motion, ambient sound
+  lib/                    GSAP setup & Lenis smooth-scroll helpers
+  sections/               Hero, About, Works, Experience, Skills, Contact
+  types/                  Shared TypeScript interfaces
 ```
 
-## Editing content
+## Updating Content & Adding Project Screenshots
 
-All copy lives in `src/data/`:
+All portfolio data lives in `src/data/`:
 
-- `site.ts` — identity, hero/about/contact copy, navigation, social links.
-- `projects.ts` — project list, tags, links, artwork variant, notes.
-- `experience.ts` — timeline entries.
-- `skills.ts` — skill groups.
+- `src/data/site.ts` — personal bio, education, focus areas, and contact links.
+- `src/data/projects.ts` — project metadata, personal contributions, tech stack, repository/demo links, and optional `preview.src` paths.
+- `src/data/experience.ts` — internship, selected internship projects, competitions, and organizations.
+- `src/data/skills.ts` — 6 technical skill categories, certifications, and languages.
 
-### Placeholders
-
-Two contact links are intentionally unset because no verified details were
-available:
-
-- `site.links.linkedin`
-- `site.links.email`
-
-They render as clearly labelled, inactive placeholders. Add the real values in
-`src/data/site.ts` and both become active links.
-
-Unconfirmed project stacks, years, and links render as explicit placeholders
-instead of invented information. Update `projects.ts` as case studies are
-documented. Experience dates are only shown when known; otherwise the timeline
-marks them as pending.
-
-## Motion and accessibility
-
-- GSAP + ScrollTrigger drive the spiral, reveals, and section transitions; Lenis
-  provides smooth scrolling (disabled when reduced motion is requested).
-- `prefers-reduced-motion` disables the spatial spiral in favour of a static grid,
-  skips entrance animations, and removes smooth scrolling.
-- Menus and project details trap focus, close with `Escape`, and restore focus.
-
-## Assets
-
-- Favicon: `public/favicon.svg`
-- Social preview: `public/og-image.svg`
-- Fonts are self-hosted through Fontsource (Inter Tight).
-- Project previews are original abstract SVG illustrations; no stock imagery is
-  used.
+To attach real project screenshots to the detail modal, place image files in `public/projects/` (for example `public/projects/tandaiu.png`) and set `preview.src` on the matching entry in `src/data/projects.ts`.

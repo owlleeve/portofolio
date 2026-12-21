@@ -8,7 +8,7 @@ interface OwlLogoProps {
 export function OwlLogo({ className = 'h-9 w-9' }: OwlLogoProps) {
   return (
     <img
-      src="/owlleeve-logo.png"
+      src="/owlleeve-logo.png?v=2"
       alt=""
       aria-hidden="true"
       className={`object-contain select-none ${className}`}

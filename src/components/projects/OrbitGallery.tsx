@@ -1,6 +1,8 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -28,33 +30,37 @@ interface OrbitTrackConfig {
   dashed: boolean
 }
 
+/**
+ * Gracefully nested orbital tracks with monotonic radii and gentle alternating tilts
+ * so paths keep clear spatial hierarchy with minimal crossings.
+ */
 const ORBIT_CONFIGS: OrbitTrackConfig[] = [
   {
-    rxRatio: 0.28,
-    ryRatio: 0.26,
-    tiltDeg: -18,
+    rxRatio: 0.23,
+    ryRatio: 0.21,
+    tiltDeg: -12,
     speed: 0.145,
-    initialPhase: 1.4,
+    initialPhase: 1.25,
     stroke: '#E498B2',
     strokeWidth: 1.5,
     dashed: false,
   },
   {
-    rxRatio: 0.41,
-    ryRatio: 0.3,
-    tiltDeg: 11,
-    speed: -0.095,
-    initialPhase: 2.9,
+    rxRatio: 0.31,
+    ryRatio: 0.26,
+    tiltDeg: 6,
+    speed: -0.105,
+    initialPhase: 2.75,
     stroke: '#8FC2A3',
     strokeWidth: 1.35,
     dashed: true,
   },
   {
-    rxRatio: 0.34,
-    ryRatio: 0.35,
-    tiltDeg: -30,
-    speed: 0.175,
-    initialPhase: 4.6,
+    rxRatio: 0.39,
+    ryRatio: 0.31,
+    tiltDeg: -7,
+    speed: 0.085,
+    initialPhase: 4.55,
     stroke: '#EB9D7E',
     strokeWidth: 1.3,
     dashed: false,
@@ -62,8 +68,8 @@ const ORBIT_CONFIGS: OrbitTrackConfig[] = [
   {
     rxRatio: 0.45,
     ryRatio: 0.36,
-    tiltDeg: 4,
-    speed: -0.075,
+    tiltDeg: 3,
+    speed: -0.068,
     initialPhase: 0.35,
     stroke: '#A992DD',
     strokeWidth: 1.4,
@@ -100,6 +106,23 @@ function pointOnRotatedEllipse(
   }
 }
 
+/**
+ * Angle theta where the rotated ellipse crosses y = cy heading into the front (y > cy) half.
+ * Ensures back/front SVG arcs and planet depth layering align 1:1 after ellipse rotation.
+ */
+function frontStartAngle(rx: number, ry: number, tiltDeg: number) {
+  const tiltRad = (tiltDeg * Math.PI) / 180
+  const a = rx * Math.sin(tiltRad)
+  const b = ry * Math.cos(tiltRad)
+  return Math.atan2(-a, b)
+}
+
+/** Maximum screen-space vertical excursion |y(theta) - cy| of the rotated ellipse. */
+function maxVerticalOffset(rx: number, ry: number, tiltDeg: number) {
+  const tiltRad = (tiltDeg * Math.PI) / 180
+  return Math.hypot(rx * Math.sin(tiltRad), ry * Math.cos(tiltRad)) || 1
+}
+
 function halfEllipsePath(
   cx: number,
   cy: number,
@@ -108,30 +131,43 @@ function halfEllipsePath(
   tiltDeg: number,
   front: boolean,
 ) {
-  const start = pointOnRotatedEllipse(cx, cy, rx, ry, tiltDeg, front ? 0 : Math.PI)
-  const end = pointOnRotatedEllipse(cx, cy, rx, ry, tiltDeg, front ? Math.PI : Math.PI * 2)
+  const startTheta = frontStartAngle(rx, ry, tiltDeg) + (front ? 0 : Math.PI)
+  const endTheta = startTheta + Math.PI
+  const start = pointOnRotatedEllipse(cx, cy, rx, ry, tiltDeg, startTheta)
+  const end = pointOnRotatedEllipse(cx, cy, rx, ry, tiltDeg, endTheta)
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${rx.toFixed(2)} ${ry.toFixed(2)} ${tiltDeg} 0 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`
 }
 
 export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
   const reducedMotion = useReducedMotion()
   const stageRef = useRef<HTMLDivElement>(null)
-  const [stageSize, setStageSize] = useState({ width: 960, height: 480 })
+  const planetRefs = useRef<(HTMLButtonElement | null)[]>([])
 
-  const [phases, setPhases] = useState<number[]>(() =>
-    projects.map((_, i) => ORBIT_CONFIGS[i % ORBIT_CONFIGS.length].initialPhase),
-  )
+  const [stageSize, setStageSize] = useState({ width: 960, height: 480 })
   const [paused, setPaused] = useState(false)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [focusedId, setFocusedId] = useState<string | null>(null)
   const [isDragging, setIsDragging] = useState(false)
 
+  // Live animation state kept in refs so rAF mutates DOM transforms directly without React re-renders
+  const phasesRef = useRef<number[]>(
+    projects.map((_, i) => ORBIT_CONFIGS[i % ORBIT_CONFIGS.length].initialPhase),
+  )
+  const pausedRef = useRef(paused)
+  const reducedMotionRef = useRef(reducedMotion)
+  const hoveredIdRef = useRef<string | null>(hoveredId)
+  const focusedIdRef = useRef<string | null>(focusedId)
   const focusTargetRef = useRef<{ index: number; angle: number } | null>(null)
   const dragRef = useRef<{
     active: boolean
     startX: number
     startPhases: number[]
   }>({ active: false, startX: 0, startPhases: [] })
+
+  pausedRef.current = paused
+  reducedMotionRef.current = reducedMotion
+  hoveredIdRef.current = hoveredId
+  focusedIdRef.current = focusedId
 
   useLayoutEffect(() => {
     const el = stageRef.current
@@ -150,6 +186,138 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
     return () => ro.disconnect()
   }, [])
 
+  const { width: W, height: H } = stageSize
+  const cx = W * 0.5
+  const cy = H * 0.48
+
+  const computedTracks = useMemo(
+    () =>
+      projects.map((_, idx) => {
+        const cfg = ORBIT_CONFIGS[idx % ORBIT_CONFIGS.length]
+        const rx = Math.max(72, Math.min(W * cfg.rxRatio, W * 0.44))
+        const ry = Math.max(54, Math.min(H * cfg.ryRatio, H * 0.37))
+        const yMax = maxVerticalOffset(rx, ry, cfg.tiltDeg)
+        const frontPeakAngle = normalizeAngle(
+          frontStartAngle(rx, ry, cfg.tiltDeg) + Math.PI * 0.5,
+        )
+        return { ...cfg, rx, ry, yMax, frontPeakAngle }
+      }),
+    [W, H],
+  )
+
+  const geometryRef = useRef({ cx, cy, tracks: computedTracks })
+  geometryRef.current = { cx, cy, tracks: computedTracks }
+
+  const applyPlanetTransforms = useCallback(() => {
+    const { cx: centerX, cy: centerY, tracks } = geometryRef.current
+    const currentHovered = hoveredIdRef.current
+    const currentFocused = focusedIdRef.current
+
+    for (let i = 0; i < projects.length; i++) {
+      const btn = planetRefs.current[i]
+      if (!btn) continue
+
+      const project = projects[i]
+      const track = tracks[i]
+      const theta = phasesRef.current[i] ?? track.initialPhase
+      const pos = pointOnRotatedEllipse(
+        centerX,
+        centerY,
+        track.rx,
+        track.ry,
+        track.tiltDeg,
+        theta,
+      )
+
+      // Post-rotation vertical depth: relY in [-1 (back), +1 (front)]
+      const relY = Math.max(-1, Math.min(1, (pos.y - centerY) / track.yMax))
+      const depth = (relY + 1) * 0.5
+
+      const isFocused = currentFocused === project.id
+      const isHovered = currentHovered === project.id
+
+      const scale = isFocused
+        ? 1.12
+        : isHovered
+          ? 1.07
+          : 0.76 + depth * 0.28
+
+      // Back half (relY < 0): z 12..18 (behind CelestialCore z-20 & front arcs z-25)
+      // Front half (relY >= 0): z 28..38 (in front of CelestialCore z-20 & front arcs z-25)
+      const zIndex = isFocused
+        ? 45
+        : isHovered
+          ? 42
+          : relY < 0
+            ? Math.round(12 + depth * 12)
+            : Math.round(28 + (depth - 0.5) * 20)
+
+      const opacity = isFocused || isHovered ? 1 : 0.8 + depth * 0.2
+
+      btn.style.transform = `translate3d(${pos.x.toFixed(2)}px, ${pos.y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`
+      btn.style.zIndex = String(zIndex)
+      btn.style.opacity = opacity.toFixed(3)
+    }
+  }, [])
+
+  // Sync transforms immediately on layout/size/hover/focus changes
+  useLayoutEffect(() => {
+    applyPlanetTransforms()
+  }, [applyPlanetTransforms, W, H, hoveredId, focusedId])
+
+  // Continuous isolated rAF loop (zero React re-renders per frame)
+  useEffect(() => {
+    let frameId = 0
+    let lastTime = performance.now()
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000)
+      lastTime = now
+
+      if (!dragRef.current.active) {
+        let changed = false
+        const phases = phasesRef.current
+        const currentHovered = hoveredIdRef.current
+        const isPaused = pausedRef.current
+        const isReduced = reducedMotionRef.current
+
+        for (let i = 0; i < projects.length; i++) {
+          const project = projects[i]
+          const cfg = ORBIT_CONFIGS[i % ORBIT_CONFIGS.length]
+
+          if (focusTargetRef.current && focusTargetRef.current.index === i) {
+            const diff = shortestAngleDiff(phases[i], focusTargetRef.current.angle)
+            if (Math.abs(diff) < 0.008) {
+              phases[i] = focusTargetRef.current.angle
+              focusTargetRef.current = null
+            } else {
+              phases[i] = normalizeAngle(phases[i] + diff * Math.min(1, dt * 6))
+            }
+            changed = true
+            continue
+          }
+
+          // Hovering a planet pauses ONLY that planet so the rest of the system keeps orbiting
+          if (isReduced || isPaused || currentHovered === project.id) {
+            continue
+          }
+
+          phases[i] = normalizeAngle(phases[i] + cfg.speed * dt)
+          changed = true
+        }
+
+        if (changed) {
+          applyPlanetTransforms()
+        }
+      }
+
+      frameId = window.requestAnimationFrame(tick)
+    }
+
+    frameId = window.requestAnimationFrame(tick)
+    return () => window.cancelAnimationFrame(frameId)
+  }, [applyPlanetTransforms])
+
   const focusedProject = focusedId
     ? projects.find((p) => p.id === focusedId) ?? null
     : null
@@ -163,45 +331,12 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
     if (idx !== -1) {
       setFocusedId(project.id)
       if (!reducedMotion) {
-        focusTargetRef.current = { index: idx, angle: Math.PI * 0.5 }
+        const track = computedTracks[idx]
+        focusTargetRef.current = { index: idx, angle: track.frontPeakAngle }
       }
     }
     onOpen(project)
   }
-
-  useEffect(() => {
-    let frameId = 0
-    let lastTime = performance.now()
-
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTime) / 1000)
-      lastTime = now
-
-      if (!dragRef.current.active) {
-        setPhases((prev) =>
-          prev.map((angle, i) => {
-            const cfg = ORBIT_CONFIGS[i % ORBIT_CONFIGS.length]
-            if (focusTargetRef.current && focusTargetRef.current.index === i) {
-              const diff = shortestAngleDiff(angle, focusTargetRef.current.angle)
-              if (Math.abs(diff) < 0.008) {
-                const settled = focusTargetRef.current.angle
-                focusTargetRef.current = null
-                return settled
-              }
-              return normalizeAngle(angle + diff * Math.min(1, dt * 6))
-            }
-            if (reducedMotion || paused || hoveredId !== null) return angle
-            return normalizeAngle(angle + cfg.speed * dt)
-          }),
-        )
-      }
-
-      frameId = window.requestAnimationFrame(tick)
-    }
-
-    frameId = window.requestAnimationFrame(tick)
-    return () => window.cancelAnimationFrame(frameId)
-  }, [reducedMotion, paused, hoveredId])
 
   const handleStagePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest('button, a')) return
@@ -209,7 +344,7 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
     dragRef.current = {
       active: true,
       startX: event.clientX,
-      startPhases: [...phases],
+      startPhases: [...phasesRef.current],
     }
     setIsDragging(true)
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -218,12 +353,11 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
   const handleStagePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!dragRef.current.active) return
     const dx = event.clientX - dragRef.current.startX
-    setPhases(
-      dragRef.current.startPhases.map((base, i) => {
-        const dir = ORBIT_CONFIGS[i % ORBIT_CONFIGS.length].speed >= 0 ? 1 : -1
-        return normalizeAngle(base + dx * 0.0055 * dir)
-      }),
-    )
+    phasesRef.current = dragRef.current.startPhases.map((base, i) => {
+      const dir = ORBIT_CONFIGS[i % ORBIT_CONFIGS.length].speed >= 0 ? 1 : -1
+      return normalizeAngle(base + dx * 0.0055 * dir)
+    })
+    applyPlanetTransforms()
   }
 
   const handleStagePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -234,17 +368,6 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
   }
-
-  const { width: W, height: H } = stageSize
-  const cx = W * 0.5
-  const cy = H * 0.48
-
-  const computedTracks = projects.map((_, idx) => {
-    const cfg = ORBIT_CONFIGS[idx % ORBIT_CONFIGS.length]
-    const rx = Math.max(72, Math.min(W * cfg.rxRatio, W * 0.44))
-    const ry = Math.max(54, Math.min(H * cfg.ryRatio, H * 0.37))
-    return { ...cfg, rx, ry }
-  })
 
   const activeHighlightId = hoveredId ?? focusedId
 
@@ -266,7 +389,7 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
         <StarMark className="animate-star-pulse pointer-events-none absolute bottom-[16%] left-[14%] h-3 w-3 text-pink" />
         <StarMark className="animate-star-pulse-alt pointer-events-none absolute bottom-[20%] right-[10%] h-3 w-3 text-butter" />
 
-        {/* BACK HALF OF ORBITAL PATHS (z-10) */}
+        {/* BACK HALF OF ORBITAL PATHS (y < cy, z-10) */}
         <svg
           viewBox={`0 0 ${W} ${H}`}
           width={W}
@@ -285,7 +408,7 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
                 stroke={track.stroke}
                 strokeWidth={isActive ? track.strokeWidth + 0.7 : track.strokeWidth}
                 strokeDasharray={track.dashed ? '6 8' : undefined}
-                opacity={isActive ? 0.8 : 0.36}
+                opacity={isActive ? 0.8 : 0.34}
               />
             )
           })}
@@ -308,7 +431,7 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
           />
         </div>
 
-        {/* FRONT HALF OF ORBITAL PATHS (z-25) */}
+        {/* FRONT HALF OF ORBITAL PATHS (y >= cy, z-25) */}
         <svg
           viewBox={`0 0 ${W} ${H}`}
           width={W}
@@ -333,56 +456,26 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
           })}
         </svg>
 
-        {/* ORBITING PLANETS */}
+        {/* ORBITING PLANETS (positioned via isolated rAF translate3d updates) */}
         {projects.map((project, idx) => {
-          const track = computedTracks[idx]
-          const theta = phases[idx] ?? track.initialPhase
-          const pos = pointOnRotatedEllipse(
-            cx,
-            cy,
-            track.rx,
-            track.ry,
-            track.tiltDeg,
-            theta,
-          )
-
-          const sinT = Math.sin(theta)
-          const depth = (sinT + 1) / 2
           const isFocused = focusedId === project.id
           const isHovered = hoveredId === project.id
-
-          const scale = isFocused
-            ? 1.12
-            : isHovered
-              ? 1.07
-              : 0.74 + depth * 0.3
-          const zIndex = isFocused
-            ? 45
-            : isHovered
-              ? 42
-              : sinT < 0
-                ? Math.round(14 + depth * 5)
-                : Math.round(28 + depth * 10)
-          const opacity = isFocused || isHovered ? 1 : 0.82 + depth * 0.18
 
           return (
             <button
               key={project.id}
+              ref={(el) => {
+                planetRefs.current[idx] = el
+              }}
               type="button"
+              data-planet-id={project.id}
               onClick={() => handleSelectPlanet(project)}
               onMouseEnter={() => setHoveredId(project.id)}
               onMouseLeave={() => setHoveredId(null)}
               onFocus={() => setHoveredId(project.id)}
               onBlur={() => setHoveredId(null)}
               aria-label={`Open ${project.name} details`}
-              style={{
-                left: `${pos.x}px`,
-                top: `${pos.y}px`,
-                transform: `translate(-50%, -50%) scale(${scale})`,
-                zIndex,
-                opacity,
-              }}
-              className="group absolute flex items-center justify-center focus:outline-none"
+              className="group absolute left-0 top-0 flex items-center justify-center will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-plum/50 focus-visible:ring-offset-4 focus-visible:ring-offset-transparent rounded-full"
             >
               <ProjectOrbitArtifact
                 projectId={project.id}
@@ -391,7 +484,7 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
               />
 
               <span
-                className={`pointer-events-none absolute left-1/2 top-[calc(100%-6px)] -translate-x-1/2 rounded-full px-3 py-0.5 text-center transition-all duration-200 ${
+                className={`pointer-events-none absolute left-1/2 top-[calc(100%-6px)] -translate-x-1/2 rounded-full px-3 py-0.5 text-center transition-colors duration-200 ${
                   isFocused
                     ? 'bg-plum text-cream shadow-xs'
                     : isHovered
@@ -413,12 +506,13 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-plum/12 bg-cream-soft/85 px-3.5 py-1.5 font-semibold text-plum transition-colors hover:bg-cream"
+          disabled={reducedMotion}
+          className="inline-flex items-center gap-1.5 rounded-full border border-plum/12 bg-cream-soft/85 px-3.5 py-1.5 font-semibold text-plum transition-colors hover:bg-cream disabled:cursor-not-allowed disabled:opacity-55"
         >
-          {paused ? (
+          {paused || reducedMotion ? (
             <>
               <Play className="h-3 w-3" aria-hidden="true" />
-              Play Orbit
+              {reducedMotion ? 'Reduced Motion Active' : 'Play Orbit'}
             </>
           ) : (
             <>

@@ -28,6 +28,11 @@ export const projects: Project[] = [
       },
     ],
     artwork: 'signal',
+    preview: {
+      alt: 'TandaIU mobile attendance management application interface',
+      caption: 'Mobile attendance management & session check-in interface',
+      pendingLabel: 'App screenshot pending — drop image at public/projects/tandaiu.png',
+    },
     featured: true,
   },
   {
@@ -55,6 +60,11 @@ export const projects: Project[] = [
     ],
     links: [],
     artwork: 'grid',
+    preview: {
+      alt: 'Ruvana campus facility reservation and damage reporting interface',
+      caption: 'Campus facility reservation & damage reporting interface',
+      pendingLabel: 'Web screenshot pending — drop image at public/projects/ruvana.png',
+    },
     featured: true,
   },
   {
@@ -73,6 +83,11 @@ export const projects: Project[] = [
     tags: ['C++', 'OpenGL', 'FreeGLUT'],
     links: [],
     artwork: 'board',
+    preview: {
+      alt: 'FuriosaRacing 3D OpenGL car racing gameplay screenshot',
+      caption: '3D OpenGL racing gameplay, camera views & lap timing',
+      pendingLabel: 'Gameplay screenshot pending — drop image at public/projects/furiosa-racing.png',
+    },
     featured: true,
   },
   {
@@ -91,5 +106,10 @@ export const projects: Project[] = [
     tags: ['Python', 'PM4Py', 'BPI Challenge 2017 Event Log'],
     links: [],
     artwork: 'graph',
+    preview: {
+      alt: 'BPI Challenge 2017 Analyzer process mining visualization with PM4Py',
+      caption: 'PM4Py process mining model & event log visualization',
+      pendingLabel: 'Visualization screenshot pending — drop image at public/projects/bpi-2017-analyzer.png',
+    },
   },
 ]

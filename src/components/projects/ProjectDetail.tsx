@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Calendar,
   ExternalLink,
+  Image as ImageIcon,
   Users,
   X,
 } from 'lucide-react'
@@ -65,10 +66,19 @@ export function ProjectDetail({
   }, [onClose, reducedMotion])
 
   useEffect(() => {
-    const previousFocus = document.activeElement as HTMLElement | null
     const frame = window.requestAnimationFrame(() => {
       closeRef.current?.focus({ preventScroll: true })
     })
+
+    const getFocusable = () => {
+      const panel = panelRef.current
+      if (!panel) return []
+      return Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null)
+    }
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -80,6 +90,22 @@ export function ProjectDetail({
       } else if (event.key === 'ArrowRight') {
         event.preventDefault()
         onNavigate(next)
+      } else if (event.key === 'Tab') {
+        const focusable = getFocusable()
+        if (focusable.length === 0) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        const active = document.activeElement as HTMLElement | null
+
+        if (event.shiftKey) {
+          if (!active || active === first || !panelRef.current?.contains(active)) {
+            event.preventDefault()
+            last.focus()
+          }
+        } else if (!active || active === last || !panelRef.current?.contains(active)) {
+          event.preventDefault()
+          first.focus()
+        }
       }
     }
 
@@ -87,7 +113,6 @@ export function ProjectDetail({
     return () => {
       window.cancelAnimationFrame(frame)
       window.removeEventListener('keydown', onKeyDown)
-      previousFocus?.focus({ preventScroll: true })
     }
   }, [requestClose, onNavigate, previous, next])
 
@@ -196,6 +221,38 @@ export function ProjectDetail({
               </p>
             </div>
           </div>
+
+          {/* Project visual preview slot (real screenshot when provided, clear honest placeholder otherwise) */}
+          {project.preview && (
+            <figure className="mt-6 overflow-hidden rounded-[1.35rem] border border-plum/10 bg-cream/85">
+              {project.preview.src ? (
+                <img
+                  src={project.preview.src}
+                  alt={project.preview.alt}
+                  loading="lazy"
+                  className="aspect-[16/9] w-full object-cover"
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center gap-2.5 bg-gradient-to-br from-cream via-cream-soft to-lavender-soft/45 px-5 py-7 text-center sm:py-8">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-plum/10 bg-cream px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-plum-muted">
+                    <ImageIcon className="h-3 w-3 text-plum-soft" aria-hidden="true" />
+                    Visual Preview Pending
+                  </span>
+                  <p className="max-w-[44ch] text-sm font-semibold text-plum">
+                    {project.preview.caption}
+                  </p>
+                  <p className="max-w-[48ch] font-mono text-[11px] text-plum-muted">
+                    {project.preview.pendingLabel}
+                  </p>
+                </div>
+              )}
+              {project.preview.src && (
+                <figcaption className="border-t border-plum/8 px-4 py-2 text-xs font-medium text-plum-muted">
+                  {project.preview.caption}
+                </figcaption>
+              )}
+            </figure>
+          )}
 
           {/* Details */}
           <div className="mt-7 grid gap-8 md:grid-cols-12">

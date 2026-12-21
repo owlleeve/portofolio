@@ -34,6 +34,8 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [detail, setDetail] = useState<Project | null>(null)
   const pushedProjectRef = useRef(false)
+  const lastProjectTriggerRef = useRef<HTMLElement | null>(null)
+  const lastProjectIdRef = useRef<string | null>(null)
   const overlayOpen = menuOpen || detail !== null
 
   useEffect(() => {
@@ -83,16 +85,22 @@ export default function App() {
       if (detail) {
         window.history.replaceState({ project: project.id }, '', hash)
       } else {
+        // Capture trigger BEFORE inert disables focus on the background tree
+        lastProjectTriggerRef.current = document.activeElement as HTMLElement | null
         window.history.pushState({ project: project.id }, '', hash)
         pushedProjectRef.current = true
       }
 
+      lastProjectIdRef.current = project.id
       setDetail(project)
     },
     [detail],
   )
 
   const closeProject = useCallback(() => {
+    const returnId = lastProjectIdRef.current
+    const savedTrigger = lastProjectTriggerRef.current
+
     if (pushedProjectRef.current && window.location.hash.startsWith('#work/')) {
       pushedProjectRef.current = false
       window.history.back()
@@ -105,6 +113,18 @@ export default function App() {
     }
 
     setDetail(null)
+
+    // Restore focus AFTER React removes `inert` from the main container
+    window.requestAnimationFrame(() => {
+      const planetButton = returnId
+        ? document.querySelector<HTMLElement>(`[data-planet-id="${returnId}"]`)
+        : null
+      if (planetButton) {
+        planetButton.focus({ preventScroll: true })
+      } else if (savedTrigger && document.contains(savedTrigger)) {
+        savedTrigger.focus({ preventScroll: true })
+      }
+    })
   }, [])
 
   const handleNavigate = useCallback((id: string) => {

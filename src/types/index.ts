@@ -15,6 +15,15 @@ export interface ProjectLink {
   kind: 'repository' | 'demo'
 }
 
+export interface ProjectPreview {
+  /** Optional real screenshot path (e.g. '/projects/tandaiu.png') when available */
+  src?: string
+  alt: string
+  caption: string
+  /** Clear placeholder label shown when a real screenshot asset is not yet added */
+  pendingLabel: string
+}
+
 export interface Project {
   id: string
   index: string
@@ -28,6 +37,7 @@ export interface Project {
   tags: string[]
   links: ProjectLink[]
   artwork: ArtworkVariant
+  preview?: ProjectPreview
   featured?: boolean
   note?: string
 }
