@@ -46,6 +46,7 @@ export interface InternshipProject {
   id: string
   name: string
   summary: string
+  href?: string
 }
 
 export interface InternshipExperience {

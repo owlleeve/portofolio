@@ -31,49 +31,72 @@ interface OrbitTrackConfig {
 }
 
 /**
- * Gracefully nested orbital tracks with monotonic radii and gentle alternating tilts
- * so paths keep clear spatial hierarchy with minimal crossings.
+ * Three gracefully nested orbital rings with 2 planets positioned 180° apart per ring,
+ * keeping generous radial separation and preventing collisions on both desktop and mobile.
  */
 const ORBIT_CONFIGS: OrbitTrackConfig[] = [
+  // Ring 1 (Inner) — TandaIU & Ruvana (180° apart)
   {
-    rxRatio: 0.23,
-    ryRatio: 0.21,
-    tiltDeg: -12,
-    speed: 0.145,
-    initialPhase: 1.25,
+    rxRatio: 0.21,
+    ryRatio: 0.18,
+    tiltDeg: -6,
+    speed: 0.115,
+    initialPhase: 0.45,
     stroke: '#E498B2',
-    strokeWidth: 1.5,
+    strokeWidth: 1.45,
     dashed: false,
   },
   {
-    rxRatio: 0.31,
-    ryRatio: 0.26,
-    tiltDeg: 6,
-    speed: -0.105,
-    initialPhase: 2.75,
+    rxRatio: 0.21,
+    ryRatio: 0.18,
+    tiltDeg: -6,
+    speed: 0.115,
+    initialPhase: 0.45 + Math.PI,
     stroke: '#8FC2A3',
+    strokeWidth: 1.45,
+    dashed: false,
+  },
+  // Ring 2 (Middle) — FuriosaRacing & Board-Game (180° apart)
+  {
+    rxRatio: 0.315,
+    ryRatio: 0.28,
+    tiltDeg: 5,
+    speed: 0.082,
+    initialPhase: 1.45,
+    stroke: '#EB9D7E',
     strokeWidth: 1.35,
     dashed: true,
   },
   {
-    rxRatio: 0.39,
-    ryRatio: 0.31,
-    tiltDeg: -7,
-    speed: 0.085,
-    initialPhase: 4.55,
-    stroke: '#EB9D7E',
-    strokeWidth: 1.3,
+    rxRatio: 0.315,
+    ryRatio: 0.28,
+    tiltDeg: 5,
+    speed: 0.082,
+    initialPhase: 1.45 + Math.PI,
+    stroke: '#B798E0',
+    strokeWidth: 1.35,
+    dashed: true,
+  },
+  // Ring 3 (Outer) — Owlleeve Journal & BPI Challenge 2017 Analyzer (180° apart)
+  {
+    rxRatio: 0.415,
+    ryRatio: 0.375,
+    tiltDeg: -3,
+    speed: 0.058,
+    initialPhase: 2.55,
+    stroke: '#E5BE5C',
+    strokeWidth: 1.35,
     dashed: false,
   },
   {
-    rxRatio: 0.45,
-    ryRatio: 0.36,
-    tiltDeg: 3,
-    speed: -0.068,
-    initialPhase: 0.35,
+    rxRatio: 0.415,
+    ryRatio: 0.375,
+    tiltDeg: -3,
+    speed: 0.058,
+    initialPhase: 2.55 + Math.PI,
     stroke: '#A992DD',
-    strokeWidth: 1.4,
-    dashed: true,
+    strokeWidth: 1.35,
+    dashed: false,
   },
 ]
 
@@ -194,8 +217,16 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
     () =>
       projects.map((_, idx) => {
         const cfg = ORBIT_CONFIGS[idx % ORBIT_CONFIGS.length]
-        const rx = Math.max(72, Math.min(W * cfg.rxRatio, W * 0.44))
-        const ry = Math.max(54, Math.min(H * cfg.ryRatio, H * 0.37))
+        const isCompact = W < 560
+        const ringIndex = Math.floor(idx / 2)
+        const maxRx = Math.max(68, W * 0.5 - (isCompact ? 56 : 88))
+        const maxRy = Math.max(54, H * 0.5 - (isCompact ? 58 : 66))
+        const rx = isCompact
+          ? Math.min(maxRx, 74 + ringIndex * Math.max(16, (maxRx - 74) / 2))
+          : Math.max(72, Math.min(W * cfg.rxRatio, maxRx))
+        const ry = isCompact
+          ? Math.min(maxRy, 64 + ringIndex * Math.max(24, (maxRy - 64) / 2))
+          : Math.max(54, Math.min(H * cfg.ryRatio, maxRy))
         const yMax = maxVerticalOffset(rx, ry, cfg.tiltDeg)
         const frontPeakAngle = normalizeAngle(
           frontStartAngle(rx, ry, cfg.tiltDeg) + Math.PI * 0.5,
@@ -380,7 +411,7 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
         onPointerMove={handleStagePointerMove}
         onPointerUp={handleStagePointerUp}
         onPointerCancel={handleStagePointerUp}
-        className={`relative mx-auto h-[380px] w-full max-w-[1120px] select-none sm:h-[460px] lg:h-[510px] ${
+        className={`relative mx-auto h-[420px] w-full max-w-[1120px] select-none sm:h-[490px] lg:h-[540px] ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
@@ -492,7 +523,7 @@ export function OrbitGallery({ onOpen, onSwitchToList }: OrbitGalleryProps) {
                       : 'bg-cream/85 text-plum-soft'
                 }`}
               >
-                <span className="block whitespace-nowrap font-display text-xs font-semibold leading-tight">
+                <span className="block max-w-[92px] truncate whitespace-nowrap font-display text-[11px] font-semibold leading-tight sm:max-w-none sm:text-xs">
                   {project.name}
                 </span>
               </span>

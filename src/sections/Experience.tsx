@@ -171,9 +171,23 @@ export function Experience() {
                         key={activeInternProj.id}
                         className="owl-bubble-in mt-3.5 rounded-2xl border border-plum/8 bg-cream p-4"
                       >
-                        <p className="font-display text-sm font-semibold text-plum">
-                          {activeInternProj.name}
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-display text-sm font-semibold text-plum">
+                            {activeInternProj.name}
+                          </p>
+                          {activeInternProj.href && (
+                            <a
+                              href={activeInternProj.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-full border border-plum/12 bg-cream-soft px-3 py-1 text-[11px] font-semibold text-plum transition-colors hover:bg-plum hover:text-cream"
+                            >
+                              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                              <span>Live Website</span>
+                              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                            </a>
+                          )}
+                        </div>
                         <p className="mt-1 text-sm leading-relaxed text-plum-soft">
                           {activeInternProj.summary}
                         </p>

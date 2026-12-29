@@ -27,6 +27,7 @@ export const internship: InternshipExperience = {
       name: 'Board-Game',
       summary:
         'Built catalog and game detail pages for a web-based library board game lending system, featuring a bilingual interface and links to game rulebooks.',
+      href: 'https://boardgames.owlleeve.com',
     },
     {
       id: 'zerolib',

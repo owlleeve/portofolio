@@ -21,7 +21,7 @@ export function ProjectOrbitArtifact({
 
   // 1. TandaIU — Rose-Blush Planet (center exact: 70, 60 in 140x120)
   if (projectId === 'tandaiu') {
-    const dim = isPreview ? 'h-30 w-35' : 'h-[86px] w-[100px] sm:h-[98px] sm:w-[114px]'
+    const dim = isPreview ? 'h-30 w-35' : 'h-[62px] w-[72px] sm:h-[98px] sm:w-[114px]'
     return (
       <svg viewBox="0 0 140 120" fill="none" aria-hidden="true" className={dim}>
         <defs>
@@ -74,7 +74,7 @@ export function ProjectOrbitArtifact({
 
   // 2. Ruvana — Mint-Sage Planet (center exact: 78, 64 in 156x128)
   if (projectId === 'ruvana') {
-    const dim = isPreview ? 'h-32 w-38' : 'h-[96px] w-[116px] sm:h-[110px] sm:w-[132px]'
+    const dim = isPreview ? 'h-32 w-38' : 'h-[66px] w-[80px] sm:h-[110px] sm:w-[132px]'
     return (
       <svg viewBox="0 0 156 128" fill="none" aria-hidden="true" className={dim}>
         <defs>
@@ -149,7 +149,7 @@ export function ProjectOrbitArtifact({
 
   // 3. FuriosaRacing — Peach-Apricot Planet (center exact: 72, 58 in 144x116)
   if (projectId === 'furiosa-racing') {
-    const dim = isPreview ? 'h-28 w-35' : 'h-[80px] w-[100px] sm:h-[92px] sm:w-[114px]'
+    const dim = isPreview ? 'h-28 w-35' : 'h-[58px] w-[72px] sm:h-[92px] sm:w-[114px]'
     return (
       <svg viewBox="0 0 144 116" fill="none" aria-hidden="true" className={dim}>
         <defs>
@@ -209,8 +209,131 @@ export function ProjectOrbitArtifact({
     )
   }
 
-  // 4. BPI Challenge 2017 Analyzer — Lavender Constellation Planet (center exact: 72, 61 in 144x122)
-  const dim = isPreview ? 'h-30 w-35' : 'h-[88px] w-[104px] sm:h-[100px] sm:w-[118px]'
+  // 4. Board-Game — Lilac-Plum Dice Planet (center exact: 74, 60 in 148x120)
+  if (projectId === 'board-game') {
+    const dim = isPreview ? 'h-30 w-36' : 'h-[62px] w-[76px] sm:h-[98px] sm:w-[120px]'
+    return (
+      <svg viewBox="0 0 148 120" fill="none" aria-hidden="true" className={dim}>
+        <defs>
+          <radialGradient id={`board-body-${uid}`} cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#F2E9FE" />
+            <stop offset="58%" stopColor="#D9C2F5" />
+            <stop offset="100%" stopColor="#B190DE" />
+          </radialGradient>
+        </defs>
+
+        <ellipse
+          cx="74"
+          cy="60"
+          rx="58"
+          ry="17"
+          transform="rotate(15 74 60)"
+          stroke="#B8DDC5"
+          strokeWidth="3.2"
+          opacity="0.92"
+        />
+        <circle
+          cx="74"
+          cy="60"
+          r="30"
+          fill={`url(#board-body-${uid})`}
+          stroke="#382C43"
+          strokeOpacity={active ? '0.32' : '0.18'}
+          strokeWidth="1.5"
+        />
+        <path
+          d="M 53 45 C 63 39, 77 39, 88 45"
+          stroke="#FFFDF9"
+          strokeOpacity="0.65"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        {/* Playful board-game dice pips */}
+        <circle cx="64" cy="54" r="3" fill="#FFF9EF" fillOpacity="0.88" />
+        <circle cx="84" cy="54" r="3" fill="#FFF9EF" fillOpacity="0.88" />
+        <circle cx="74" cy="64" r="3.2" fill="#FFE59A" />
+        <circle cx="64" cy="73" r="3" fill="#FFF9EF" fillOpacity="0.88" />
+        <circle cx="84" cy="73" r="3" fill="#FFF9EF" fillOpacity="0.88" />
+
+        <path
+          d="M 19 46 C 42 74, 108 86, 129 74"
+          stroke="#B8DDC5"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
+        <circle cx="28" cy="40" r="5.5" fill="#F5B8C8" stroke="#382C43" strokeOpacity="0.22" strokeWidth="1.1" />
+        <circle cx="122" cy="78" r="4.5" fill="#FFE59A" stroke="#382C43" strokeOpacity="0.22" strokeWidth="1.1" />
+      </svg>
+    )
+  }
+
+  // 5. Owlleeve Journal — Butter-Gold Story Planet (center exact: 72, 60 in 144x120)
+  if (projectId === 'owlleeve-journal') {
+    const dim = isPreview ? 'h-30 w-35' : 'h-[62px] w-[74px] sm:h-[98px] sm:w-[116px]'
+    return (
+      <svg viewBox="0 0 144 120" fill="none" aria-hidden="true" className={dim}>
+        <defs>
+          <radialGradient id={`journal-body-${uid}`} cx="36%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#FFF6D6" />
+            <stop offset="58%" stopColor="#FFE59A" />
+            <stop offset="100%" stopColor="#EBC567" />
+          </radialGradient>
+        </defs>
+
+        <ellipse
+          cx="72"
+          cy="60"
+          rx="55"
+          ry="16"
+          transform="rotate(-14 72 60)"
+          stroke="#F5B8C8"
+          strokeWidth="3"
+          opacity="0.92"
+        />
+        <circle
+          cx="72"
+          cy="60"
+          r="29"
+          fill={`url(#journal-body-${uid})`}
+          stroke="#382C43"
+          strokeOpacity={active ? '0.32' : '0.18'}
+          strokeWidth="1.5"
+        />
+        <path
+          d="M 52 46 C 61 40, 75 40, 86 46"
+          stroke="#FFFDF9"
+          strokeOpacity="0.72"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        {/* Subtle notebook lines on planet */}
+        <path
+          d="M 55 60 H 89 M 58 68 H 84"
+          stroke="#382C43"
+          strokeOpacity="0.18"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 20 72 C 44 80, 98 66, 124 48"
+          stroke="#F5B8C8"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 116 32 L 118 37 L 123 39 L 118 41 L 116 46 L 114 41 L 109 39 L 114 37 Z"
+          fill="#FFF9EF"
+          stroke="#382C43"
+          strokeOpacity="0.22"
+          strokeWidth="1"
+        />
+        <circle cx="28" cy="76" r="5" fill="#C8B6F0" stroke="#382C43" strokeOpacity="0.22" strokeWidth="1.1" />
+      </svg>
+    )
+  }
+
+  // 6. BPI Challenge 2017 Analyzer — Lavender Constellation Planet (center exact: 72, 61 in 144x122)
+  const dim = isPreview ? 'h-30 w-35' : 'h-[64px] w-[76px] sm:h-[100px] sm:w-[118px]'
   return (
     <svg viewBox="0 0 144 122" fill="none" aria-hidden="true" className={dim}>
       <defs>
@@ -271,7 +394,7 @@ export function CelestialCore({
         viewBox="0 0 140 140"
         fill="none"
         aria-hidden="true"
-        className="h-24 w-24 sm:h-28 sm:w-28"
+        className="h-20 w-20 sm:h-28 sm:w-28"
       >
         <circle
           cx="70"

@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Users } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ExternalLink, Users } from 'lucide-react'
 import { projects } from '../../data'
 import type { Project } from '../../types'
 import { GitHubIcon } from '../ui/SocialIcons'
@@ -7,6 +7,14 @@ import { getPlanetTheme } from './planetThemes'
 
 interface ProjectListProps {
   onOpen: (project: Project) => void
+}
+
+function getDemoLink(project?: Project) {
+  return project?.links.find((l) => l.kind === 'demo')
+}
+
+function getRepoLink(project?: Project) {
+  return project?.links.find((l) => l.kind === 'repository')
 }
 
 /** Custom pastel mobile UI preview for Featured TandaIU spotlight */
@@ -70,15 +78,23 @@ function TandaIUVisualPreview() {
 }
 
 export function ProjectList({ onOpen }: ProjectListProps) {
-  const [lead, second, third, fourth] = projects
+  const [lead, second, third, fourth, fifth, ...rest] = projects
 
   const secondTheme = second ? getPlanetTheme(second.id) : null
   const thirdTheme = third ? getPlanetTheme(third.id) : null
   const fourthTheme = fourth ? getPlanetTheme(fourth.id) : null
+  const fifthTheme = fifth ? getPlanetTheme(fifth.id) : null
   const SecondIcon = secondTheme?.icon
   const ThirdIcon = thirdTheme?.icon
   const FourthIcon = fourthTheme?.icon
-  const leadRepo = lead?.links.find((l) => l.kind === 'repository')
+  const FifthIcon = fifthTheme?.icon
+
+  const leadDemo = getDemoLink(lead)
+  const leadRepo = getRepoLink(lead)
+  const secondDemo = getDemoLink(second)
+  const thirdDemo = getDemoLink(third)
+  const fourthDemo = getDemoLink(fourth)
+  const fifthDemo = getDemoLink(fifth)
 
   return (
     <div className="space-y-6">
@@ -148,10 +164,23 @@ export function ProjectList({ onOpen }: ProjectListProps) {
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-plum/10 pt-5">
+                {leadDemo && (
+                  <a
+                    href={leadDemo.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-plum px-5 py-2.5 text-sm"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{leadDemo.label}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+
                 <button
                   type="button"
                   onClick={() => onOpen(lead)}
-                  className="btn-plum px-5 py-2.5 text-sm"
+                  className="btn-lavender px-4 py-2.5 text-sm"
                 >
                   <span>View Contributions</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -162,7 +191,7 @@ export function ProjectList({ onOpen }: ProjectListProps) {
                     href={leadRepo.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-lavender px-4 py-2.5 text-sm"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-plum/12 bg-cream px-4 py-2.5 text-sm font-semibold text-plum transition-colors hover:bg-lavender-soft"
                   >
                     <GitHubIcon className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Repository</span>
@@ -178,11 +207,7 @@ export function ProjectList({ onOpen }: ProjectListProps) {
       {(second || third) && (
         <div className="grid gap-5 lg:grid-cols-12">
           {second && secondTheme && SecondIcon && (
-            <button
-              type="button"
-              onClick={() => onOpen(second)}
-              className="pastel-surface group flex flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 text-left transition-all duration-300 hover:-translate-y-1 sm:flex-row sm:items-center sm:gap-6 lg:col-span-7"
-            >
+            <article className="pastel-surface group flex flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 text-left transition-all duration-300 hover:-translate-y-1 sm:flex-row sm:items-center sm:gap-6 lg:col-span-7">
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-[11px] font-semibold text-plum-muted">
@@ -217,10 +242,38 @@ export function ProjectList({ onOpen }: ProjectListProps) {
                     </span>
                   ))}
                 </div>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-plum/10 pt-3.5">
+                  {secondDemo && (
+                    <a
+                      href={secondDemo.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-plum px-3.5 py-1.5 text-xs"
+                    >
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      <span>{secondDemo.label}</span>
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onOpen(second)}
+                    className="inline-flex items-center gap-1 rounded-full border border-plum/12 bg-cream px-3.5 py-1.5 text-xs font-semibold text-plum transition-colors hover:bg-mint-soft"
+                  >
+                    <span>Details</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
 
               {/* Mini campus damage-reporting UI preview */}
-              <div className="mt-5 flex shrink-0 flex-col justify-between rounded-[1.5rem] border border-plum/12 bg-gradient-to-b from-mint-soft/85 to-cream-soft p-3.5 shadow-xs sm:mt-0 sm:w-44">
+              <button
+                type="button"
+                onClick={() => onOpen(second)}
+                aria-label={`Inspect ${second.name} details`}
+                className="mt-5 flex shrink-0 flex-col justify-between rounded-[1.5rem] border border-plum/12 bg-gradient-to-b from-mint-soft/85 to-cream-soft p-3.5 text-left shadow-xs transition-transform duration-300 hover:scale-[1.02] sm:mt-0 sm:w-44"
+              >
                 <div className="flex items-center justify-between border-b border-plum/8 pb-2">
                   <span className="font-mono text-[9px] font-bold text-plum">
                     RUVANA
@@ -252,16 +305,12 @@ export function ProjectList({ onOpen }: ProjectListProps) {
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                 </div>
-              </div>
-            </button>
+              </button>
+            </article>
           )}
 
           {third && thirdTheme && ThirdIcon && (
-            <button
-              type="button"
-              onClick={() => onOpen(third)}
-              className="group relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border border-plum/10 bg-peach-soft/85 p-6 text-left shadow-[var(--shadow-editorial)] transition-all duration-300 hover:-translate-y-1 lg:col-span-5"
-            >
+            <article className="group relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border border-plum/10 bg-peach-soft/85 p-6 text-left shadow-[var(--shadow-editorial)] transition-all duration-300 hover:-translate-y-1 lg:col-span-5">
               {/* Subtle 3D track & checkpoint diagram */}
               <svg
                 viewBox="0 0 240 96"
@@ -288,9 +337,26 @@ export function ProjectList({ onOpen }: ProjectListProps) {
                   </span>
                 </div>
 
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-cream text-plum transition-colors group-hover:bg-plum group-hover:text-cream">
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </span>
+                {thirdDemo ? (
+                  <a
+                    href={thirdDemo.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open ${third.name} live website`}
+                    className="grid h-9 w-9 place-items-center rounded-full bg-cream text-plum transition-colors hover:bg-plum hover:text-cream"
+                  >
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onOpen(third)}
+                    aria-label={`Open ${third.name} details`}
+                    className="grid h-9 w-9 place-items-center rounded-full bg-cream text-plum transition-colors hover:bg-plum hover:text-cream"
+                  >
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
               </div>
 
               <div className="relative z-10 mt-4">
@@ -308,76 +374,276 @@ export function ProjectList({ onOpen }: ProjectListProps) {
                 </p>
               </div>
 
-              <div className="relative z-10 mt-4 flex flex-wrap gap-1.5 border-t border-plum/10 pt-3">
-                {third.tags.map((tag) => (
+              <div className="relative z-10 mt-4 space-y-3 border-t border-plum/10 pt-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {third.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full bg-cream/90 px-2.5 py-0.5 text-[11px] font-semibold text-plum"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {thirdDemo && (
+                    <a
+                      href={thirdDemo.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-plum px-3.5 py-1.5 text-xs"
+                    >
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      <span>{thirdDemo.label}</span>
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onOpen(third)}
+                    className="inline-flex items-center gap-1 rounded-full bg-cream px-3.5 py-1.5 text-xs font-semibold text-plum transition-colors hover:bg-cream-soft"
+                  >
+                    <span>Details</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          )}
+        </div>
+      )}
+
+      {/* 3. DEPLOYED WEB APPS ROW: Board-Game (6 cols) + Owlleeve Journal (6 cols) */}
+      {(fourth || fifth) && (
+        <div className="grid gap-5 lg:grid-cols-12">
+          {fourth && fourthTheme && FourthIcon && (
+            <article className="pastel-surface group flex flex-col justify-between overflow-hidden rounded-[1.75rem] p-6 text-left transition-all duration-300 hover:-translate-y-1 lg:col-span-6">
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[11px] font-semibold text-plum-muted">
+                      {fourth.index}
+                    </span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-plum ${fourthTheme.pillBg}`}>
+                      {fourth.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-cream px-2 py-0.5 text-[10.5px] font-semibold text-plum-muted">
+                      <Users className="h-2.5 w-2.5" aria-hidden="true" />
+                      DPUPK · {fourth.year}
+                    </span>
+                  </div>
+
+                  <div className="relative grid h-12 w-12 shrink-0 place-items-center transition-transform duration-300 group-hover:scale-105">
+                    <PastelPlanet palette={fourthTheme.palette} ring={fourthTheme.ring} ringTilt={fourthTheme.ringTilt} className="h-full w-full" />
+                    <span className="pointer-events-none absolute grid h-6 w-6 place-items-center rounded-lg bg-cream/92 text-plum">
+                      <FourthIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
+
+                <h3 className="mt-2 font-display text-2xl font-semibold text-plum">
+                  {fourth.name}
+                </h3>
+                <p className="text-xs font-semibold text-plum-muted">
+                  {fourth.subtitle}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-plum-soft">
+                  {fourth.description}
+                </p>
+              </div>
+
+              <div className="mt-4 space-y-3 border-t border-plum/10 pt-3.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {fourth.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-plum/10 bg-cream px-2.5 py-0.5 text-[11px] font-medium text-plum-soft"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {fourthDemo && (
+                    <a
+                      href={fourthDemo.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-plum px-3.5 py-1.5 text-xs"
+                    >
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      <span>{fourthDemo.label}</span>
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onOpen(fourth)}
+                    className="inline-flex items-center gap-1 rounded-full border border-plum/12 bg-cream px-3.5 py-1.5 text-xs font-semibold text-plum transition-colors hover:bg-lavender-soft"
+                  >
+                    <span>Details</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          )}
+
+          {fifth && fifthTheme && FifthIcon && (
+            <article className="group relative flex flex-col justify-between overflow-hidden rounded-[1.75rem] border border-plum/10 bg-butter-soft/75 p-6 text-left shadow-[var(--shadow-editorial)] transition-all duration-300 hover:-translate-y-1 lg:col-span-6">
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[11px] font-semibold text-plum-muted">
+                      {fifth.index}
+                    </span>
+                    <span className="rounded-full bg-cream/90 px-2.5 py-0.5 text-[11px] font-semibold text-plum">
+                      {fifth.category}
+                    </span>
+                    <span className="font-mono text-[11px] text-plum-muted">
+                      · Personal · {fifth.year}
+                    </span>
+                  </div>
+
+                  <div className="relative grid h-12 w-12 shrink-0 place-items-center transition-transform duration-300 group-hover:scale-105">
+                    <PastelPlanet palette={fifthTheme.palette} ring={fifthTheme.ring} ringTilt={fifthTheme.ringTilt} className="h-full w-full" />
+                    <span className="pointer-events-none absolute grid h-6 w-6 place-items-center rounded-lg bg-cream/92 text-plum">
+                      <FifthIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </div>
+
+                <h3 className="mt-2 font-display text-2xl font-semibold text-plum">
+                  {fifth.name}
+                </h3>
+                <p className="text-xs font-semibold text-plum-muted">
+                  {fifth.subtitle}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-plum-soft">
+                  {fifth.description}
+                </p>
+              </div>
+
+              <div className="mt-4 space-y-3 border-t border-plum/10 pt-3.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {fifth.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full bg-cream/90 px-2.5 py-0.5 text-[11px] font-semibold text-plum"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {fifthDemo && (
+                    <a
+                      href={fifthDemo.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-plum px-3.5 py-1.5 text-xs"
+                    >
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      <span>{fifthDemo.label}</span>
+                      <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onOpen(fifth)}
+                    className="inline-flex items-center gap-1 rounded-full bg-cream px-3.5 py-1.5 text-xs font-semibold text-plum transition-colors hover:bg-cream-soft"
+                  >
+                    <span>Details</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          )}
+        </div>
+      )}
+
+      {/* 4. HORIZONTAL BANNER(S) FOR REMAINING PROJECTS (e.g. BPI Challenge 2017 Analyzer) */}
+      {rest.map((project) => {
+        const theme = getPlanetTheme(project.id)
+        const Icon = theme.icon
+        const demo = getDemoLink(project)
+
+        return (
+          <article
+            key={project.id}
+            className="pastel-surface group flex w-full flex-col justify-between gap-5 rounded-[1.75rem] p-6 text-left transition-all duration-300 hover:-translate-y-0.5 lg:flex-row lg:items-center"
+          >
+            <div className="flex items-start gap-4 sm:items-center">
+              <div className="relative grid h-16 w-16 shrink-0 place-items-center transition-transform duration-300 group-hover:scale-105">
+                <PastelPlanet palette={theme.palette} ring={theme.ring} ringTilt={theme.ringTilt} className="h-full w-full" />
+                <span className="pointer-events-none absolute grid h-7 w-7 place-items-center rounded-lg bg-cream/92 text-plum">
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+              </div>
+
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[11px] font-semibold text-plum-muted">
+                    {project.index}
+                  </span>
+                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-plum ${theme.pillBg}`}>
+                    {project.category}
+                  </span>
+                  <span className="font-mono text-[11px] text-plum-muted">
+                    · {project.teamProject ? 'Team Project' : 'Personal'} · {project.year}
+                  </span>
+                </div>
+
+                <h3 className="mt-1.5 font-display text-xl font-semibold text-plum sm:text-2xl">
+                  {project.name}
+                </h3>
+                <p className="mt-1 max-w-[64ch] text-sm leading-relaxed text-plum-soft">
+                  {project.contributions[0] ?? project.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-col lg:items-end">
+              <div className="flex flex-wrap gap-1.5">
+                {project.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full bg-cream/90 px-2.5 py-0.5 text-[11px] font-semibold text-plum"
+                    className="rounded-full border border-plum/10 bg-cream px-2.5 py-0.5 text-[11px] font-medium text-plum-soft"
                   >
                     {tag}
                   </span>
                 ))}
               </div>
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* 3. HORIZONTAL PROCESS MINING BANNER (BPI Challenge 2017 Analyzer) */}
-      {fourth && fourthTheme && FourthIcon && (
-        <button
-          type="button"
-          onClick={() => onOpen(fourth)}
-          className="pastel-surface group flex w-full flex-col justify-between gap-5 rounded-[1.75rem] p-6 text-left transition-all duration-300 hover:-translate-y-0.5 lg:flex-row lg:items-center"
-        >
-          <div className="flex items-start gap-4 sm:items-center">
-            <div className="relative grid h-16 w-16 shrink-0 place-items-center transition-transform duration-300 group-hover:scale-105">
-              <PastelPlanet palette={fourthTheme.palette} ring={fourthTheme.ring} ringTilt={fourthTheme.ringTilt} className="h-full w-full" />
-              <span className="pointer-events-none absolute grid h-7 w-7 place-items-center rounded-lg bg-cream/92 text-plum">
-                <FourthIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-            </div>
-
-            <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[11px] font-semibold text-plum-muted">
-                  {fourth.index}
-                </span>
-                <span className="rounded-full bg-lavender-soft px-2.5 py-0.5 text-[11px] font-semibold text-plum">
-                  {fourth.category}
-                </span>
-                <span className="font-mono text-[11px] text-plum-muted">
-                  · Team Project · {fourth.year}
-                </span>
-              </div>
-
-              <h3 className="mt-1.5 font-display text-xl font-semibold text-plum sm:text-2xl">
-                {fourth.name}
-              </h3>
-              <p className="mt-1 max-w-[64ch] text-sm leading-relaxed text-plum-soft">
-                {fourth.contributions[0]}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-col lg:items-end">
-            <div className="flex flex-wrap gap-1.5">
-              {fourth.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-plum/10 bg-cream px-2.5 py-0.5 text-[11px] font-medium text-plum-soft"
+                {demo && (
+                  <a
+                    href={demo.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-plum px-3.5 py-1.5 text-xs"
+                  >
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    <span>{demo.label}</span>
+                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onOpen(project)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-plum/12 bg-cream px-3.5 py-1.5 text-xs font-semibold text-plum transition-colors hover:bg-lavender-soft"
                 >
-                  {tag}
-                </span>
-              ))}
+                  <span>View Details</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-plum">
-              View Details
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-          </div>
-        </button>
-      )}
+          </article>
+        )
+      })}
     </div>
   )
 }

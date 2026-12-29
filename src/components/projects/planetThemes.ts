@@ -1,7 +1,9 @@
 import {
   Activity,
+  BookOpen,
   Building2,
   CalendarCheck,
+  Dices,
   Gamepad2,
   type LucideIcon,
 } from 'lucide-react'
@@ -54,6 +56,24 @@ export const PROJECT_PLANET_THEMES: Record<string, ProjectPlanetTheme> = {
     pillBg: 'bg-peach-soft',
     chipBg: 'bg-peach-soft/85 border-peach/60',
     accentHex: '#FFB99E',
+  },
+  'board-game': {
+    palette: 'lilac',
+    ring: true,
+    ringTilt: 15,
+    icon: Dices,
+    pillBg: 'bg-lavender-soft',
+    chipBg: 'bg-lavender-soft/85 border-lavender/60',
+    accentHex: '#D9C2F5',
+  },
+  'owlleeve-journal': {
+    palette: 'butter',
+    ring: true,
+    ringTilt: -14,
+    icon: BookOpen,
+    pillBg: 'bg-butter-soft',
+    chipBg: 'bg-butter-soft/85 border-butter/60',
+    accentHex: '#FFE59A',
   },
   'bpi-2017-analyzer': {
     palette: 'lavender',

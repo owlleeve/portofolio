@@ -261,7 +261,7 @@ export function Hero() {
               <span aria-hidden="true">·</span>
               <span>{site.educationPeriod}</span>
               <span aria-hidden="true">·</span>
-              <span>{projects.length} Featured Team Projects</span>
+              <span>{projects.length} Featured Projects</span>
             </div>
           </div>
 
