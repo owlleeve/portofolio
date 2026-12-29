@@ -122,7 +122,16 @@ function Header({ onBag, count }: { onBag: () => void; count: number }) {
         <button
           id="sound"
           aria-pressed={sound.enabled}
-          aria-label="Ambient sound"
+          aria-label={
+            sound.failed ? 'Retry background music' : 'Background music, Mori’s Afternoon'
+          }
+          title={
+            sound.failed
+              ? 'Music unavailable. Tap to retry.'
+              : sound.enabled
+                ? 'Pause Mori’s Afternoon'
+                : 'Play Mori’s Afternoon'
+          }
           onClick={sound.toggle}
         >
           {sound.enabled ? <Volume2 /> : <VolumeX />}
