@@ -181,12 +181,19 @@ export const projects: Project[] = [
       'Processed and analyzed BPI Challenge 2017 event logs using PM4Py to examine business process behavior through process mining techniques.',
     ],
     tags: ['Python', 'PM4Py', 'BPI Challenge 2017 Event Log'],
-    links: [],
+    links: [
+      {
+        label: 'Live Website',
+        href: 'https://processminer.owlleeve.com',
+        kind: 'demo',
+      },
+    ],
     artwork: 'graph',
     preview: {
       alt: 'BPI Challenge 2017 Analyzer process mining visualization with PM4Py',
       caption: 'PM4Py process mining model & event log visualization',
       pendingLabel: 'Visualization screenshot pending — drop image at public/projects/bpi-2017-analyzer.png',
     },
+    featured: true,
   },
 ]
