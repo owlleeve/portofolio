@@ -480,6 +480,9 @@ hr {
 #pause:hover {
   color: var(--gold);
 }
+.project-icon {
+  image-rendering: auto;
+}
 .item img,
 .tile img {
   width: clamp(52px, 5.5vw, 124px);

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { displaySprite } from './spriteScale'
 import { projects } from '../data'
 import { useMediaQuery, useReducedMotion } from '../hooks/useMediaQuery'
 import type { Project } from '../types'
@@ -13,7 +14,15 @@ const sprites: Record<string, string> = {
 }
 
 export function ProjectIcon({ project }: { project: Project }) {
-  return <img src={`/garden/${sprites[project.id] || 'bag'}.png`} draggable={false} alt="" />
+  return (
+    <img
+      className="project-icon"
+      src={`/garden/${sprites[project.id] || 'bag'}.png`}
+      onLoad={(event) => displaySprite(event.currentTarget)}
+      draggable={false}
+      alt=""
+    />
+  )
 }
 
 type Open = (project: Project) => void
